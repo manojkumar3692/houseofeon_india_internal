@@ -3,6 +3,7 @@ import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { getProductById } from "@/lib/products";
 import { getCouponOffer } from "@/lib/catalogOffer";
+import { BUNDLE_TOTAL_INR, BUNDLE_SAVINGS_VS_DISCOUNTED_INR } from "@/lib/pricing";
 import { formatINR } from "@/lib/money";
 import { seasonalPages, type SeasonalPage } from "@/lib/seasonalPages";
 import { SITE_URL, jsonLd } from "@/lib/seo";
@@ -10,7 +11,7 @@ import { SITE_URL, jsonLd } from "@/lib/seo";
 export function seasonalMetadata(page: SeasonalPage): Metadata {
   const title = `${page.title} | House of Eon`;
   const url = `${SITE_URL}/${page.slug}`;
-  return { title, description: page.description, alternates: { canonical: url }, openGraph: { title, description: page.description, url, type: "website", siteName: "House of Eon" } };
+  return { title, description: page.description, twitter: { card: "summary_large_image", title, description: page.description }, alternates: { canonical: url }, openGraph: { title, description: page.description, url, type: "website", siteName: "House of Eon" } };
 }
 
 export default function SeasonalLanding({ page }: { page: SeasonalPage }) {
@@ -34,6 +35,7 @@ export default function SeasonalLanding({ page }: { page: SeasonalPage }) {
         <h3>{heading}</h3><p>{reason}</p><ProductCard product={product} />
         <p>{formatINR(product.price)} before coupons{getCouponOffer(product.price).onSale ? ` · ${formatINR(getCouponOffer(product.price).price)} with EON20 entered at checkout` : ""}.</p>
       </div>)}</div>
+      <p>Any two 50ml bottles: <strong>{formatINR(BUNDLE_TOTAL_INR)}</strong> automatically, shipping included. Save {formatINR(BUNDLE_SAVINGS_VS_DISCOUNTED_INR)} versus two EON20-priced singles. Mix any fragrances.</p>
       <p>EON20 applies to eligible single-bottle purchases and cannot be combined with trial redemption or multi-bottle offers. Check availability and the final total in your cart.</p>
     </div></section>
     <section className="section"><div className="container seo-guide-content">{page.sections.map(([heading, body]) => <article key={heading}><h2>{heading}</h2><p>{body}</p></article>)}

@@ -1191,3 +1191,21 @@
     animation: none;
   }
 }
+
+.scentSummary{margin:12px 0;color:#8b6236;font-size:14px;line-height:1.5;font-weight:650}
+.productDescription{margin:0 0 18px;color:#6f6257;font-size:14px;line-height:1.65}
+.purchaseBarSpace{height:110px}
+.purchaseBar{position:fixed;z-index:75;bottom:0;left:0;right:0;display:flex;justify-content:center;align-items:center;gap:40px;padding:12px 24px calc(12px + env(safe-area-inset-bottom));border-top:1px solid rgba(31,23,17,.12);background:rgba(255,250,244,.97);box-shadow:0 -8px 32px rgba(31,23,17,.06);backdrop-filter:blur(16px)}
+.purchaseBarInfo{min-width:0}.purchaseBarInfo>span{display:block;font-size:12px;color:#6f6257;margin-bottom:3px}.purchaseBarInfo b{font-size:20px;color:#1f1711}.purchaseBarInfo small{font-size:11px;font-weight:500;color:#6f6257;margin-left:8px}
+.purchaseBarActions{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:360px}
+.purchaseBarActions button{min-height:48px;font:inherit;font-size:14px;font-weight:750;box-shadow:none}
+.purchaseBar button:disabled,.productCtaBlock button:disabled{opacity:.5;cursor:not-allowed}
+.purchaseBar button:focus-visible{outline:3px solid #b9822f;outline-offset:3px}
+.toast{bottom:110px}
+@media(max-width:860px){
+.purchaseBar{display:block;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+.purchaseBarInfo{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}.purchaseBarInfo>span{margin:0;font-size:11px}.purchaseBarInfo b{font-size:16px}.purchaseBarInfo small{display:none}
+.purchaseBarActions{width:100%;gap:10px}.purchaseBarActions button{min-height:48px}
+.toast{bottom:calc(112px + env(safe-area-inset-bottom))}
+.quantityCard{box-shadow:none}.quantityCardSub{font-weight:500;line-height:1.4}.productCtaBlock{margin-top:12px}
+}

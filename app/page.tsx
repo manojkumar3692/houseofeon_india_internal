@@ -193,7 +193,7 @@ export default function HomePage() {
       <section className="home-diwali-banner" aria-label="Christmas and Secret Santa perfume gifts">
         <div className="container home-diwali-banner-inner">
           <div>
-            <span>Christmas & Secret Santa · Thoughtfully chosen</span>
+            <span>Christmas & New Year · Thoughtfully chosen</span>
             <h2>A full-size gift. A personal choice.</h2>
             <p>Find a 50ml fragrance for their favourite notes, your budget and the occasion.</p>
           </div>
@@ -203,7 +203,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section"><div className="container situation-next-links"><Link href="/secret-santa-perfume-gifts">Secret Santa gifts under ₹1,000</Link><Link href="/winter-perfumes-for-men">Winter fragrances for men</Link><Link href="/perfume-for/indian-wedding-men">Wedding fragrance guide</Link></div></section>
+      <section className="section"><div className="container situation-next-links"><Link href="/new-year-perfume-gifts">New Year gifts · Any two 50ml for ₹1,399</Link><Link href="/secret-santa-perfume-gifts">Secret Santa gifts under ₹1,000</Link><Link href="/winter-perfumes-for-men">Winter fragrances for men</Link><Link href="/perfume-for/indian-wedding-men">Wedding fragrance guide</Link></div></section>
 
       <section className="quiz-cta-banner">
         <div className="quiz-cta-banner-inner">

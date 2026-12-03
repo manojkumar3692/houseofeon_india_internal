@@ -2,10 +2,10 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
 import { products } from "@/lib/products";
-import { getCatalogOffer } from "@/lib/catalogOffer";
+import { getCouponOffer } from "@/lib/catalogOffer";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 
-const eligible = products.filter((product) => getCatalogOffer(product.price, product.id).price < 1000);
+const eligible = products.filter((product) => getCouponOffer(product.price).price < 1000);
 const title = "Perfumes Under ₹1,000 in India with EON20 | House of Eon";
 const description = "Explore House of Eon 50ml perfumes under ₹1,000 with the public EON20 offer. Compare fresh, floral and warm scents for men, women and unisex wear.";
 export const metadata: Metadata = { title, description, alternates: { canonical: `${SITE_URL}/perfumes-under-1000` }, openGraph: { title, description, url: `${SITE_URL}/perfumes-under-1000`, type: "website" } };
@@ -21,13 +21,13 @@ export default function BudgetPerfumesPage() {
     <section className="seo-hero"><div className="container seo-hero-copy">
       <div className="eyebrow">Your scent. Your budget.</div>
       <h1>Perfumes under ₹1,000 in India</h1>
-      <p>Explore our 50ml fragrances at the current EON20 offer price. The public code is automatically applied to eligible single-bottle carts; no membership is required. Regular and offer prices are shown below. Free shipping across India.</p>
+      <p>Explore our 50ml fragrances at the current EON20 offer price. Enter EON20 at checkout for an eligible single-bottle cart; no membership is required. Regular and offer prices are shown below. Free shipping across India.</p>
       <p>For a fresh aquatic profile, shortlist Arctic Wave. For floral notes, consider SYRA. For warm evenings, compare Desert Tonka and the unisex Silent Gold.</p>
       <Link className="text-link" href="/fragrances-india">Compare every fragrance by notes and occasion →</Link>
     </div></section>
     <section className="section"><div className="container">
       <h2>Find your fragrance under ₹1,000</h2>
-      {eligible.length ? <div className="grid products-grid">{eligible.map((product) => <div key={product.id}><ProductCard product={product} /><p>Single bottle: ₹{getCatalogOffer(product.price, product.id).price} with EON20 · Regular ₹{product.price}</p></div>)}</div> : <p>No full-size fragrances currently meet this budget. <Link href="/products">See current prices</Link>.</p>}
+      {eligible.length ? <div className="grid products-grid">{eligible.map((product) => <div key={product.id}><ProductCard product={product} /><p>Single bottle: ₹{getCouponOffer(product.price).price} with EON20 · Regular ₹{product.price}</p></div>)}</div> : <p>No full-size fragrances currently meet this budget. <Link href="/products">See current prices</Link>.</p>}
     </div></section>
     <section className="section"><div className="container seo-guide-content">
       <h2>What does the offer include?</h2><p>Each listed fragrance is a 50ml bottle. Concentration varies by fragrance: check its product page for Eau de Parfum or Extrait de Parfum, notes and current availability. The regular price is the amount before EON20. The under-₹1,000 price depends on this offer remaining active.</p>

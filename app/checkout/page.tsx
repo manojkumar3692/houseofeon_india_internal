@@ -1,5 +1,6 @@
 "use client";
 
+import QuickCoupon from "@/components/QuickCoupon";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Script from "next/script";
@@ -362,7 +363,7 @@ export default function CheckoutPage() {
 
         const rawLineTotal =
           getUnitPrice(product.price, totalItems) * line.quantity;
-        const lineTotal = Math.round(rawLineTotal * discountFactor);
+        const lineTotal = Math.round(rawLineTotal * discountFactor * 100) / 100;
 
         return {
           productId: product.id,
@@ -370,7 +371,7 @@ export default function CheckoutPage() {
           image: product.image,
           size: product.size,
           quantity: line.quantity,
-          unitPrice: Math.round(lineTotal / line.quantity),
+          unitPrice: Math.round(lineTotal / line.quantity * 100) / 100,
           lineTotal,
         };
       })
@@ -1146,8 +1147,9 @@ export default function CheckoutPage() {
 
             <p className="checkout-credit-help"><a href="/cart">Apply or change a coupon in your cart →</a> Coupon codes do not work in the Trial Pack order-number field below.</p>
 
+            <QuickCoupon />
             <section className="checkout-credit-box" aria-labelledby="credit-heading">
-              <h3 id="credit-heading">Unlock 50ML for ₹749</h3>
+              <h3 id="credit-heading">Unlock 50ML for ₹699</h3>
               {hasBundleLine ? (
                 <p className="checkout-credit-sublabel">
                   Trial Pack credit can’t be combined with 2-bottle bundle pricing.
@@ -1156,7 +1158,7 @@ export default function CheckoutPage() {
               ) : (
                 <form noValidate onSubmit={(event) => { event.preventDefault(); return handleApplyCredit(); }} aria-busy={creditApplying}>
                   <p className="checkout-credit-sublabel">
-                    Bought a Trial Pack? Enter these two details to unlock one eligible 50ML bottle for ₹749. No coupon needed. Existing ₹249 trial orders retain their original ₹249 credit.
+                    Bought a Trial Pack? Enter these two details to unlock one eligible 50ML bottle for ₹699. No coupon needed. Eligible earlier trial purchases receive the same ₹699 offer.
                   </p>
                   <div className="checkout-credit-field">
                     <label htmlFor="credit-code">Trial Pack order number</label>

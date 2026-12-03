@@ -90,8 +90,8 @@ test('Trial Pack offer survives cart revalidation', async () => {
   assert.equal((await cart.applyCoupon(code, '+91 98765 43210')).ok, true);
   cart = await h.settle();
   assert.equal(cart.couponCode, code);
-  assert.equal(cart.couponDiscount, 250);
-  assert.equal(cart.finalTotal, 749);
+  assert.equal(cart.couponDiscount, 300);
+  assert.equal(cart.finalTotal, 699);
   const checks = h.requests.filter((r) => r.code === code);
   assert.ok(checks.length >= 2, 'initial validation and cart revalidation both ran');
   assert.ok(checks.every((r) => r.phone === '+91 98765 43210'));
@@ -102,7 +102,7 @@ test('credit revalidates with the phone when the single-bottle subtotal changes'
   const h = cartHarness(); let cart = await h.settle();
   await cart.applyCoupon(code, phone); cart = await h.settle();
   cart.removeItem('rank'); cart.addItem('arctic-wave'); cart = await h.settle();
-  assert.equal(cart.couponCode, code); assert.equal(cart.finalTotal, 749);
+  assert.equal(cart.couponCode, code); assert.equal(cart.finalTotal, 699);
   assert.equal(h.requests.at(-1).phone, phone);
 });
 
@@ -119,12 +119,12 @@ test('switching to a bundle removes the credit instead of stacking discounts', a
   await cart.applyCoupon(code, phone); cart = await h.settle();
   cart.updateQuantity('rank', 2); cart = await h.settle();
   assert.equal(cart.couponCode, ''); assert.equal(cart.couponDiscount, 0);
-  assert.equal(cart.finalTotal, 1598);
+  assert.equal(cart.finalTotal, 1399);
 });
 
 test('server accepts matching formatted phone and normalized order number', async () => {
   const response = await backend().validate(request({ code: ` ${code.toLowerCase()} `, phone: '+91 98765 43210', subtotal: 999 }));
-  assert.equal(response.status, 200); assert.equal((await response.json()).discount, 250);
+  assert.equal(response.status, 200); assert.equal((await response.json()).discount, 300);
 });
 
 test('server rejects missing/mismatched phone, unpaid, used, expired and non-trial orders', async () => {
@@ -139,13 +139,13 @@ test('server rejects missing/mismatched phone, unpaid, used, expired and non-tri
   }
 });
 
-test('order creation charges exactly 749 rupees and independently rejects a changed phone', async () => {
+test('order creation charges exactly 699 rupees and independently rejects a changed phone', async () => {
   const api = backend();
   const customer = { name: 'Test Buyer', phone, email: 'buyer@example.test', address: '123 Test Road', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' };
   const body = { customer, items: [{ productId: 'arctic-wave', quantity: 1 }], couponCode: code };
   const response = await api.create(request(body));
-  assert.equal(response.status, 200); assert.equal((await response.json()).amount, 74900);
-  assert.equal(api.charged[0].amount, 74900); assert.equal(api.saved[0].coupon_discount_in_paise, 25000);
+  assert.equal(response.status, 200); assert.equal((await response.json()).amount, 69900);
+  assert.equal(api.charged[0].amount, 69900); assert.equal(api.saved[0].coupon_discount_in_paise, 30000);
   const rejected = await api.create(request({ ...body, customer: { ...customer, phone: '9876543211' } }));
   assert.equal(rejected.status, 400); assert.equal(api.charged.length, 1);
 });
@@ -172,43 +172,43 @@ test('lookup failures explain the Trial Pack issue rather than saying invalid co
 });
 
 
-test('legacy paid ₹249 trial orders retain their original credit', async () => {
+test('legacy paid ₹249 trial orders receive the improved INR699 offer', async () => {
   const api = backend({ amount_in_paise: 24900 });
   const response = await api.validate(request({ code, phone, subtotal: 999 }));
   assert.equal(response.status, 200);
-  assert.equal((await response.json()).discount, 249);
+  assert.equal((await response.json()).discount, 300);
   const order = await api.create(request({
     customer: { name: 'Test Buyer', phone, email: 'buyer@example.test', address: '123 Test Road', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' },
     items: [{ productId: 'rank', quantity: 1 }], couponCode: code,
   }));
   assert.equal(order.status, 200);
-  assert.equal(api.charged[0].amount, 75000);
+  assert.equal(api.charged[0].amount, 69900);
 });
 
-test('new trial pack amount is ₹299 and full-size offer is independent of trial price', () => {
+test('new trial pack amount is ₹399 including shipping and full-size offer is independent of trial price', () => {
   const trial = loader()('lib/trialPack.ts');
-  assert.equal(trial.getTrialPackAmountInPaise(), 29900);
-  assert.equal(trial.TRIAL_FULL_SIZE_PRICE_INR, 749);
+  assert.equal(trial.getTrialPackAmountInPaise(), 39900);
+  assert.equal(trial.TRIAL_FULL_SIZE_PRICE_INR, 699);
 });
 
 
-test('trial order API accepts SYRA and charges INR299 regardless of client-supplied price', async () => {
+test('trial order API accepts SYRA and charges INR399 including shipping regardless of client-supplied price', async () => {
   const api = backend();
   const response = await api.createTrial(request({
     customer: { name: 'Test Buyer', phone, email: 'buyer@example.test', address: '123 Test Road', city: 'Mumbai', state: 'Maharashtra', pincode: '400001' },
     selectedScents: ['syra', 'arctic-wave', 'desert-tonka'], price: 249,
   }));
   assert.equal(response.status, 200);
-  assert.equal(api.charged[0].amount, 29900);
-  assert.equal(api.saved[0].amount_in_paise, 29900);
-  assert.equal(api.saved[0].items[0].price, 299);
+  assert.equal(api.charged[0].amount, 39900);
+  assert.equal(api.saved[0].amount_in_paise, 39900);
+  assert.equal(api.saved[0].items[0].price, 399);
 });
 
 
-test('90-day eligibility is enforced at validation and order creation for both trial offers', async () => {
+test('90-day eligibility is enforced at validation and order creation for legacy and current trial offers', async () => {
   const now = Date.parse('2026-10-29T12:00:00Z');
   class FixedDate extends Date { static now() { return now; } }
-  for (const amount_in_paise of [24900, 29900]) {
+  for (const amount_in_paise of [24900, 29900, 39900]) {
     for (const ageMs of [31 * 86400000, 89 * 86400000, 90 * 86400000, 90 * 86400000 + 1]) {
       const eligible = ageMs <= 90 * 86400000;
       const api = backend({ amount_in_paise, created_at: new Date(now - ageMs).toISOString() }, { Date: FixedDate });
@@ -220,7 +220,7 @@ test('90-day eligibility is enforced at validation and order creation for both t
       }));
       assert.equal(order.status, eligible ? 200 : 400);
       assert.equal(api.charged.length, eligible ? 1 : 0);
-      if (eligible) assert.equal(api.charged[0].amount, amount_in_paise === 24900 ? 75000 : 74900);
+      if (eligible) assert.equal(api.charged[0].amount, 69900);
       else assert.match((await validation.json()).error, /expired.*90 days/);
     }
   }

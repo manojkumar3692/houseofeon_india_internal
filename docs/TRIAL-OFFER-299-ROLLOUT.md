@@ -1,3 +1,5 @@
+> Historical rollout record. Current pricing is ₹399 including shipping; see [current rollout](TRIAL-OFFER-399-ROLLOUT.md). Do not use this historical checklist for deployment.
+
 # Trial pack offer update — 7 October 2026
 
 Implemented locally: trial pack INR299; new paid trial orders unlock one eligible 50ML bottle for INR749. The order number and phone must match. The existing 90-day, one-use and no-stacking conditions remain. Paid INR249 trial orders retain their original INR249 credit. No database migration is required: the server distinguishes the offers using the recorded order amount.

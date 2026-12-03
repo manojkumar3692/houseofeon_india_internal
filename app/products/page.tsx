@@ -1,3 +1,4 @@
+import BundleBuilder from "@/components/BundleBuilder";
 import DiwaliCampaign from "@/components/DiwaliCampaign";
 import type { Metadata } from "next";
 import Link from "next/link";
@@ -32,6 +33,7 @@ export default function ProductsPage() {
           <div>
             <div className="eyebrow">Shop Fragrances</div>
             <h1>Find the scent that makes them remember you.</h1>
+            <Link className="btn secondary" href="#build-your-pair">Build your two-bottle pair</Link>
             <Link className="text-link" href="/fragrances-india">Compare fragrances by notes, occasion and price →</Link>
             <p>
               Explore modern, minimal and long lasting perfumes crafted for
@@ -81,6 +83,8 @@ export default function ProductsPage() {
           </Link>
         </div>
       </section>
+
+      <section id="build-your-pair" className="section"><div className="container"><BundleBuilder /></div></section>
 
       <section id="collection" className="section products-list-section">
         <div className="container">

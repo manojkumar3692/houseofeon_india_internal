@@ -25,7 +25,7 @@ export default function TrialPackBanner({ ctaSource }: { ctaSource: string }) {
           >
             <Image
               className="trial-banner-campaign-image"
-              src="/discovery-set-campaign-299.png"
+              src="/discovery-set-campaign-399-upgrade-699.png"
               alt="Three House of Eon 8 ml discovery fragrances"
               fill
               sizes="(max-width: 900px) 90vw, 40vw"
@@ -44,7 +44,7 @@ export default function TrialPackBanner({ ctaSource }: { ctaSource: string }) {
           <div className="trial-banner-offer">
             <strong>{TRIAL_PICK_COUNT} × {TRIAL_VIAL_SIZE_ML} ml</strong>
             <span aria-hidden="true" />
-            <strong>{formatINR(TRIAL_PACK_PRICE_INR)}</strong>
+            <strong>{formatINR(TRIAL_PACK_PRICE_INR)} · Shipping included</strong>
           </div>
 
           <div className="trial-banner-steps" aria-label="How the Discovery Set works">
@@ -61,7 +61,7 @@ export default function TrialPackBanner({ ctaSource }: { ctaSource: string }) {
             <div>
               <span>03</span>
               <b>Enter your order number</b>
-              <small>Use the same phone. Unlock 50ML for ₹749.</small>
+              <small>Use the same phone. Unlock 50ML for ₹699.</small>
             </div>
           </div>
 
@@ -69,7 +69,7 @@ export default function TrialPackBanner({ ctaSource }: { ctaSource: string }) {
             <b>No coupon to search for.</b>
             <span>
               At full-size checkout, enter your Trial Pack order number. If the
-              phone number matches, unlock one eligible 50ML bottle for ₹749.
+              phone number matches, unlock one eligible 50ML bottle for ₹699.
             </span>
           </div>
 

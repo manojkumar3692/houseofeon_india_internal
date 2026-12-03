@@ -1,5 +1,5 @@
 import RivaPreview from "@/components/RivaPreview";
-import { getCatalogOffer } from "@/lib/catalogOffer";
+import { getCouponOffer } from "@/lib/catalogOffer";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { products } from "@/lib/products";
@@ -33,13 +33,13 @@ export default function FragrancesIndiaPage() {
     </div></section>
     <section className="section"><div className="container">
       <div className="eyebrow">Compare the collection</div><h2>One table. Every fragrance.</h2>
-      <p>Single-bottle prices with public code EON20, automatically applied at checkout while active. These are our own products, shown in catalogue order, not an independent ranking of Indian brands.</p>
+      <p>Single-bottle prices with public code EON20, entered at checkout while active. These are our own products, shown in catalogue order, not an independent ranking of Indian brands.</p>
       <div className={styles.tableWrap} role="region" aria-label="Fragrance comparison" tabIndex={0}>
         <table><caption>House of Eon perfume notes, sizes and prices</caption><thead><tr><th scope="col">Fragrance</th><th scope="col">Notes</th><th scope="col">Occasions</th><th scope="col">Bottle</th><th scope="col">Price</th></tr></thead>
           <tbody>{products.map((product) => <tr key={product.id}>
             <th scope="row"><Link href={`/products/${product.slug}`}>{product.name}</Link><small>{product.gender}</small></th>
             <td>{product.notes.join(", ")}</td><td>{product.occasion.join(", ")}</td>
-            <td>{product.size}<small>{product.concentration}</small></td><td>₹{getCatalogOffer(product.price, product.id).price.toLocaleString("en-IN")}{getCatalogOffer(product.price, product.id).onSale && <small>Regular ₹{product.price.toLocaleString("en-IN")} · EON20</small>}</td>
+            <td>{product.size}<small>{product.concentration}</small></td><td>₹{getCouponOffer(product.price).price.toLocaleString("en-IN")}{getCouponOffer(product.price).onSale && <small>Regular ₹{product.price.toLocaleString("en-IN")} · EON20</small>}</td>
           </tr>)}</tbody>
         </table>
       </div>

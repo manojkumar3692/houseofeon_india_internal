@@ -82,7 +82,7 @@ const EMPTY_FORM: CustomerForm = {
 
 // Kept deliberately separate from useCart()/CartContext — a trial pack isn't
 // a cart line with a quantity and per-unit bundle pricing, it's a fixed
-// ₹299-for-3-vials product with its own dedicated order-creation route
+// ₹399-for-3-vials product with its own dedicated order-creation route
 // (/api/trial-orders/create). Bolting it onto the cart model would mean
 // teaching every bit of bundle/coupon math about a case where none of that
 // math applies.
@@ -558,20 +558,20 @@ export default function TrialPackPage() {
         <div className="container trial-page-hero-grid">
           <div className="trial-page-hero-copy">
             <span className="trial-page-kicker">House of Eon Discovery Set</span>
-            <h1>Try 3 for ₹299. Unlock 50ML for ₹749.</h1>
+            <h1>Try 3 for {formatINR(TRIAL_PACK_PRICE_INR)}. Unlock 50ML for ₹699.</h1>
 
             <div className="trial-page-redeem-badge">
-              <span>Unlock 50ML for ₹749</span>
+              <span>Unlock 50ML for ₹699</span>
               <strong>Try your favourites, then choose your 50ML</strong>
               <small>One eligible 50ML bottle · use within 90 days</small>
             </div>
 
-            <div className="trial-page-value-flow" aria-label="Pay ₹299, try three perfumes, then unlock 50ML for ₹749">
-              <span><b>₹299</b><small>Trial</small></span>
+            <div className="trial-page-value-flow" aria-label={`Pay ${formatINR(TRIAL_PACK_PRICE_INR)} including shipping, try three perfumes, then unlock 50ML for ₹699`}>
+              <span><b>{formatINR(TRIAL_PACK_PRICE_INR)}</b><small>Trial · Shipping included</small></span>
               <i aria-hidden="true">→</i>
               <span><b>3 × {TRIAL_VIAL_SIZE_ML} ml</b><small>Wear &amp; decide</small></span>
               <i aria-hidden="true">→</i>
-              <span className="is-credit"><b>₹749</b><small>50ML offer</small></span>
+              <span className="is-credit"><b>₹699</b><small>50ML offer</small></span>
             </div>
 
             <div className="trial-page-offer" aria-label="Discovery Set details">
@@ -599,7 +599,7 @@ export default function TrialPackPage() {
             >
               <Image
                 className="trial-page-campaign-image"
-                src="/discovery-set-campaign-299.png"
+                src="/discovery-set-campaign-399-upgrade-699.png"
                 alt="Three House of Eon 8 ml discovery fragrances"
                 fill
                 priority
@@ -612,8 +612,8 @@ export default function TrialPackPage() {
 
       <div className="trial-page-marquee" aria-hidden="true">
         <div>
-          <span>3 perfumes</span><i>✦</i><strong>Unlock 50ML for ₹749</strong><i>✦</i><span>Find your signature</span><i>✦</i>
-          <span>3 perfumes</span><i>✦</i><strong>Unlock 50ML for ₹749</strong><i>✦</i><span>Find your signature</span><i>✦</i>
+          <span>3 perfumes</span><i>✦</i><strong>Unlock 50ML for ₹699</strong><i>✦</i><span>Find your signature</span><i>✦</i>
+          <span>3 perfumes</span><i>✦</i><strong>Unlock 50ML for ₹699</strong><i>✦</i><span>Find your signature</span><i>✦</i>
         </div>
       </div>
 
@@ -851,11 +851,11 @@ export default function TrialPackPage() {
             )}
 
             <div className="trial-page-credit-note">
-              <strong>₹299 trial → Unlock 50ML for ₹749</strong>
+              <strong>{formatINR(TRIAL_PACK_PRICE_INR)} trial, shipping included → Unlock 50ML for ₹699</strong>
               <b>No coupon needed — use your order number</b>
               <p>
                 Enter your Trial Pack order number at full-size checkout and use
-                the same phone number to unlock one eligible 50ML bottle for ₹749.
+                the same phone number to unlock one eligible 50ML bottle for ₹699.
                 Use once within 90 days. Cannot be combined with other offers.
               </p>
             </div>
@@ -885,13 +885,13 @@ export default function TrialPackPage() {
         <section className="trial-page-how" aria-labelledby="discovery-how-title">
           <div className="trial-page-how-title">
             <span>How it works</span>
-            <h2 id="discovery-how-title">How to unlock 50ML for ₹749.</h2>
+            <h2 id="discovery-how-title">How to unlock 50ML for ₹699.</h2>
           </div>
           <ol>
             <li><span>01</span><div><b>Choose any three</b><small>Create a set around your taste.</small></div></li>
             <li><span>02</span><div><b>Wear, don&apos;t just smell</b><small>Give every fragrance time on skin.</small></div></li>
-            <li><span>03</span><div><b>Keep your order number</b><small>It is your key to the ₹749 50ML offer.</small></div></li>
-            <li><span>04</span><div><b>Enter it at checkout</b><small>Use the same phone number. Unlock 50ML for ₹749.</small></div></li>
+            <li><span>03</span><div><b>Keep your order number</b><small>It is your key to the ₹699 50ML offer.</small></div></li>
+            <li><span>04</span><div><b>Enter it at checkout</b><small>Use the same phone number. Unlock 50ML for ₹699.</small></div></li>
           </ol>
           <div className="trial-page-redeem-flow" aria-label="How to unlock the Discovery Set offer">
             <b>No coupon to find</b>
@@ -901,7 +901,7 @@ export default function TrialPackPage() {
             <i aria-hidden="true">→</i>
             <span>Same phone number</span>
             <i aria-hidden="true">→</i>
-            <strong>50ML for ₹749</strong>
+            <strong>50ML for ₹699</strong>
           </div>
         </section>
       </div>
@@ -913,7 +913,7 @@ export default function TrialPackPage() {
             <span>
               {remaining > 0
                 ? `${remaining} ${remaining === 1 ? "perfume" : "perfumes"} to go`
-                : "Unlock 50ML for ₹749"}
+                : "Unlock 50ML for ₹699"}
             </span>
           </div>
           <div className="trial-page-mobile-progress" aria-hidden="true">

@@ -68,6 +68,7 @@ export default function Footer() {
             Best perfume for women
           </Link>
           <Link href="/scent-fix">Find your scent</Link>
+          <Link href="/new-year-perfume-gifts">New Year perfume gifts</Link>
           <Link href="/christmas-perfume-gifts">Christmas perfume gifts</Link>
           <Link href="/secret-santa-perfume-gifts">Secret Santa gifts</Link>
           <Link href="/winter-perfumes-for-men">Winter perfumes for men</Link>

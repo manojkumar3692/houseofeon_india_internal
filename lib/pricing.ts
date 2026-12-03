@@ -10,10 +10,10 @@ export const EON20_PERCENT_OFF = 20;
 // discount — it does not require a coupon code, and is mutually exclusive
 // with EON20 (a cart that qualifies for the bundle can't also apply EON20).
 export const BUNDLE_QUANTITY = 2;
-export const BUNDLE_UNIT_PRICE_INR = 799;
-export const BUNDLE_TOTAL_INR = BUNDLE_UNIT_PRICE_INR * BUNDLE_QUANTITY; // 1598
+export const BUNDLE_UNIT_PRICE_INR = 699.5;
+export const BUNDLE_TOTAL_INR = BUNDLE_UNIT_PRICE_INR * BUNDLE_QUANTITY; // 1399
 
-// Bundle equals two explicitly coupon-discounted singles; no additional saving.
+// Two bottles save INR199 versus two EON20-discounted singles.
 export const BUNDLE_SAVINGS_VS_DISCOUNTED_INR =
   EON20_DISCOUNTED_PRICE_INR * BUNDLE_QUANTITY - BUNDLE_TOTAL_INR;
 
@@ -31,8 +31,8 @@ export function getCartTotalQuantity(
 // perfumes across the whole cart (not just this one line/product) — bundle
 // pricing kicks in once that total reaches 2, regardless of which products
 // make it up, and is never combined with a coupon. Every unit in a
-// bundle-eligible cart is priced at the bundle rate (2 total = 1598,
-// 3 total = 2397, and so on).
+// bundle-eligible cart is priced at the bundle rate (2 total = 1399,
+// 3 total = 2098.50, and so on).
 export function getUnitPrice(basePrice: number, totalCartQuantity: number): number {
   return isBundleQuantity(totalCartQuantity) ? BUNDLE_UNIT_PRICE_INR : basePrice;
 }

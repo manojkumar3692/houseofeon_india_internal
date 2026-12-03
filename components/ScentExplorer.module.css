@@ -1,0 +1,27 @@
+.explorer{position:relative;isolation:isolate;overflow:hidden;border-radius:26px;background:#201b18;color:#fffaf4;padding:22px;contain:layout paint}
+.topline{display:flex;justify-content:space-between;gap:16px;color:var(--light);font-size:9px;font-weight:700;letter-spacing:.18em}
+.scene{position:relative;height:310px;perspective:700px;touch-action:pan-y}
+.halo{position:absolute;inset:20% 12%;border-radius:50%;background:radial-gradient(ellipse,var(--deep),transparent 68%);opacity:.6;filter:blur(25px);pointer-events:none}
+.sculpture{position:absolute;inset:0;transform-style:preserve-3d;transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .3s ease;pointer-events:none}
+.sphere{position:absolute;width:166px;height:166px;top:57px;left:calc(50% - 83px);border-radius:50%;background:radial-gradient(circle at 30% 23%,#fff9e9 0%,var(--light) 9%,var(--deep) 44%,#231b20 78%);box-shadow:inset -12px -16px 25px #100b0e99,inset 2px 2px 3px #fff9,0 22px 60px #0006;transform:translateZ(25px);transition:filter .8s,transform .8s}
+.reflection{position:absolute;inset:9px;border:1px solid #fff3;border-radius:50%;background:linear-gradient(135deg,#fff4,transparent 42%)}
+.orbit{position:absolute;width:270px;height:210px;top:36px;left:calc(50% - 135px);border:1px solid color-mix(in srgb,var(--light) 55%,transparent);border-radius:50%;transform:rotateZ(-28deg) rotateX(65deg);box-shadow:0 0 15px #ffffff08;transition:transform .8s ease}
+.orbit:nth-child(2){transform:rotateZ(48deg) rotateY(65deg);width:225px;left:calc(50% - 112.5px)}
+.orbit:nth-child(3){transform:rotateZ(-48deg) rotateY(55deg);border-style:dashed;opacity:.5}
+.scene[data-stage="1"] .orbit:first-child{transform:rotateZ(24deg) rotateX(40deg)}
+.scene[data-stage="1"] .sphere{filter:saturate(.8);transform:translateZ(40px) scale(1.06)}
+.scene[data-stage="2"] .orbit:first-child{transform:rotateZ(65deg) rotateX(60deg)}
+.scene[data-stage="2"] .sphere{filter:saturate(.65) brightness(.8);transform:translateZ(15px) scale(.94)}
+.note{position:absolute;z-index:2;font-size:10px;letter-spacing:.04em;padding:7px 10px;border-radius:999px;border:1px solid #fff2;background:#211c19d9;color:var(--light);transform:translateZ(55px);max-width:45%;text-align:center}
+.note:nth-last-child(3){left:0;top:72px}.note:nth-last-child(2){right:0;top:139px}.note:last-child{left:12%;top:212px}
+.signature{position:absolute;top:120px;left:10%;right:10%;text-align:center;pointer-events:none;text-shadow:0 2px 18px #0009}.signature>span{display:block;font-size:8px;letter-spacing:.23em;color:#fff9}.signature strong{display:block;margin-top:6px;font-size:clamp(24px,4vw,36px);font-weight:700;letter-spacing:-.04em;color:#fffaf4}
+.spray{position:absolute;bottom:4px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #fff4;border-radius:999px;color:#fffaf4;background:#ffffff0a;font:inherit;font-size:11px;cursor:pointer;white-space:nowrap}
+.spray:hover{background:#fff2}.spray:active{transform:translateX(-50%) scale(.96)}
+.stages{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-top:15px;padding:5px;border:1px solid #fff2;border-radius:16px}
+.stages button{min-width:0;min-height:49px;background:transparent;border:0;border-radius:11px;color:#fff9;font:inherit;font-size:11px;cursor:pointer;transition:background .2s,color .2s}.stages span{display:block;font-size:8px;margin-bottom:3px;opacity:.7;letter-spacing:.12em}.stages button[aria-pressed=true]{background:var(--light);color:#231e18}
+.story{min-height:125px;padding-top:20px}.story h3{font-size:23px;letter-spacing:-.03em;margin:0 0 8px;color:#fffaf4}.story p{font-size:13px;line-height:1.7;color:#fffB;margin:0;max-width:48ch}.caption{font-size:9px;line-height:1.5;color:#fff6;margin:12px 0 0}
+.mist{position:absolute;top:140px;left:50%;pointer-events:none;z-index:3}.mist i{position:absolute;width:5px;height:5px;background:var(--light);border-radius:50%;box-shadow:0 0 12px var(--light);animation:mist 1.2s ease-out both;transform:rotate(var(--angle))}
+@keyframes mist{from{opacity:0;transform:rotate(var(--angle)) translateX(20px) scale(.5)}20%{opacity:1}to{opacity:0;transform:rotate(var(--angle)) translateX(var(--distance)) scale(1.8)}}
+.explorer button:focus-visible{outline:2px solid var(--light);outline-offset:3px}
+@media(max-width:480px){.explorer{padding:18px;border-radius:24px}.scene{height:280px}.sphere{width:145px;height:145px;top:54px;left:calc(50% - 72.5px)}.orbit{width:230px;height:185px;top:33px;left:calc(50% - 115px)}.orbit:nth-child(2){width:200px;left:calc(50% - 100px)}.signature{top:111px}.signature strong{font-size:28px}.note{font-size:9px;padding:6px 8px}.note:nth-last-child(3){top:58px}.note:nth-last-child(2){top:151px}.note:last-child{top:203px}.story{min-height:138px}.story h3{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.sculpture{transform:none!important}.sphere,.orbit,.stages button{transition:none}.mist i{animation:none}.spray:active{transform:translateX(-50%)}}

@@ -564,7 +564,7 @@ export function trackAssistantError(reason: string) {
   trackGAEvent("assistant_error", withConciergeParams({ reason }));
 }
 
-// Trial Pack funnel (₹299, pick-3, see lib/trialPack.ts / lib/trialCredit.ts).
+// Trial Pack funnel (₹399, pick-3, see lib/trialPack.ts / lib/trialCredit.ts).
 // Purchase itself still goes through the regular trackBeginCheckout /
 // trackAddPaymentInfo / trackPurchase calls (generic GA4/Meta ecommerce
 // events, order-type-agnostic) — these four are the funnel-specific markers

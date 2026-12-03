@@ -158,6 +158,66 @@ export const seasonalPages = [
         "No universal cutoff or arrival guarantee is listed here. Check delivery feasibility for your PIN code and required date with support."
       ]
     ]
+  },
+  {
+    "slug": "new-year-perfume-gifts",
+    "title": "New Year Perfume Gifts in India",
+    "description": "Choose New Year perfume gifts for 2027: 50ml at ₹799 with EON20 or any two for ₹1,399. Compare fresh, floral and warm House of Eon fragrances.",
+    "eyebrow": "New Year 2027 · A scent for what comes next",
+    "intro": "Start the year with a fragrance for the days you actually live: fresh work mornings, evenings with friends or a celebration together. Choose one 50ml favourite, or pair two different scents for yourself and someone you love.",
+    "picks": [
+      [
+        "arctic-wave",
+        "A fresh start for the workday",
+        "An aquatic and citrus direction for someone who prefers a clean everyday fragrance."
+      ],
+      [
+        "desert-tonka",
+        "Warmth for the evening",
+        "Tonka, amber and warm woods for dinners, celebrations and a preference for softer sweetness."
+      ],
+      [
+        "syra",
+        "A floral signature for the new year",
+        "Floral notes and soft musk for someone who already enjoys an elegant floral fragrance."
+      ]
+    ],
+    "sections": [
+      [
+        "One favourite, or a day-and-evening pair",
+        "A single 50ml bottle is ₹999 before coupons and ₹799 with EON20. Any two 50ml bottles cost ₹1,399 automatically, saving ₹199 compared with two EON20-priced singles. Choose the same scent twice or mix fragrances. The bundle cannot be combined with another coupon or a trial-buyer offer."
+      ],
+      [
+        "Make the gift personal",
+        "Use the notes they already enjoy as your starting point. Arctic Wave and Desert Tonka make a contrasting fresh-and-warm pair; SYRA suits a known floral preference. These are recommendations from our own catalogue, not independent rankings."
+      ],
+      [
+        "Buying after a Discovery Set?",
+        "Eligible paid trial buyers can unlock one 50ml bottle for ₹699 using their trial order number and matching phone within 90 days. The benefit is single-use and cannot be stacked with the two-bottle price. The Discovery Set itself remains three 8ml fragrances for ₹399 including shipping."
+      ],
+      [
+        "Plan the handover before the celebration",
+        "Shipping is included, but a New Year arrival date is not guaranteed. Check delivery feasibility for your PIN code and required date before ordering. Special gift wrapping, message cards and boxes must be confirmed separately. For year-end team or client gifts, request a corporate quote."
+      ]
+    ],
+    "faqs": [
+      [
+        "How much is a New Year perfume gift?",
+        "A 50ml bottle costs ₹999 before coupons, or ₹799 with EON20 entered at checkout. Any two 50ml bottles cost ₹1,399 automatically, with shipping included."
+      ],
+      [
+        "Can I mix two different perfumes?",
+        "Yes. Choose any two 50ml perfumes, including different scents. The existing two-or-more rule applies ₹699.50 per bottle; two total ₹1,399. No coupon is needed for the bundle."
+      ],
+      [
+        "Who can buy a bottle for ₹699?",
+        "The ₹699 single-bottle offer is restricted to eligible paid trial-pack buyers. The order number and phone must match, the order must be within 90 days and the offer must be unused."
+      ],
+      [
+        "Will my gift arrive before New Year?",
+        "Contact us with your delivery PIN code and required arrival date. There is no universal guaranteed holiday delivery cutoff on this page."
+      ]
+    ]
   }
 ] as const;
 export type SeasonalPage = (typeof seasonalPages)[number];

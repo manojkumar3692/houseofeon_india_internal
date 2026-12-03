@@ -63,6 +63,18 @@ test('trial pack CAPI content IDs match the selected catalog scents', () => {
   assert.equal(payload.custom_data.value, 299);
 });
 
+test('current INR399 trial pack CAPI uses the charged amount', () => {
+  const api = metaModule();
+  const payload = api.buildMetaPurchasePayload({
+    order_number: 'HOE-20260929-TRIAL', order_type: 'trial_pack', amount_in_paise: 39900,
+    trial_selected_scents: ['rank', 'syra', 'zyrox'],
+    items: [{ productId: 'trial-pack', quantity: 1, price: 399 }],
+  }, null, '2026-09-29T10:00:00.000Z');
+  assert.deepEqual(payload.custom_data.content_ids, ['rank', 'syra', 'zyrox']);
+  assert.equal(payload.custom_data.contents.length, 3);
+  assert.equal(payload.custom_data.value, 399);
+});
+
 test('browser Pixel Purchase carries the same stable order event ID used by CAPI', () => {
   const calls = [];
   const storage = new Map();

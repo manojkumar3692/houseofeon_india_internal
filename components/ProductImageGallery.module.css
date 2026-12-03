@@ -685,3 +685,10 @@
 /* Preserve supplied portrait artwork and embedded text without cropping. */
 .mainImage.preserveArtwork { object-fit: contain; }
 .imageButton:hover .mainImage.preserveArtwork { transform: none; }
+
+.viewModes{display:flex;gap:5px;padding:5px;margin:0 0 12px;border:1px solid rgba(31,23,17,.12);border-radius:999px;background:rgba(255,250,244,.7)}
+.viewModes button{flex:1;min-height:44px;border:0;border-radius:999px;background:transparent;color:#6f6257;font:inherit;font-size:12px;font-weight:650;cursor:pointer}
+.viewModes button[aria-pressed=true]{background:#1f1711;color:#fffaf4}
+.viewModes button span{margin-left:5px;color:#b9822f}
+.viewModes button:focus-visible{outline:2px solid #b9822f;outline-offset:2px}
+.experienceLoading{display:grid;place-items:center;min-height:580px;border-radius:26px;background:#201b18;color:#d7b98f;font-size:13px}

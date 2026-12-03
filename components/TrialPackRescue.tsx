@@ -60,7 +60,7 @@ export default function TrialPackRescue({
         <span className="trial-rescue-eyebrow">Before you go</span>
         <h3>Not ready for the full bottle?</h3>
         <p>
-          Try 3 scents for {formatINR(TRIAL_PACK_PRICE_INR)}, then unlock 50ML for ₹749.
+          Try 3 scents for {formatINR(TRIAL_PACK_PRICE_INR)}, then unlock 50ML for ₹699.
           Use your order number and matching phone within 90 days.
         </p>
 

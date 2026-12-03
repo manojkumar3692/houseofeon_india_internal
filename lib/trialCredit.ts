@@ -9,7 +9,7 @@
 // app/api/orders/create).
 import { getSupabaseAdmin } from "@/lib/supabaseAdmin";
 import { applyCouponMath, Coupon, normalizeCouponCode } from "@/lib/coupons";
-import { TRIAL_FULL_SIZE_PRICE_INR, TRIAL_CREDIT_EXPIRY_DAYS, isLegacyTrialOffer } from "@/lib/trialPack";
+import { TRIAL_FULL_SIZE_PRICE_INR, TRIAL_CREDIT_EXPIRY_DAYS } from "@/lib/trialPack";
 
 export type CouponResolution = {
   valid: boolean;
@@ -99,9 +99,9 @@ export async function resolveTrialCredit({
 
     const virtualCoupon: Coupon = {
       code: trialOrder.order_number,
-      label: isLegacyTrialOffer(trialOrder.amount_in_paise) ? "Trial Pack Credit" : "Unlock 50ML for ₹749",
-      type: isLegacyTrialOffer(trialOrder.amount_in_paise) ? "flat" : "fixed_final",
-      value: isLegacyTrialOffer(trialOrder.amount_in_paise) ? 249 : TRIAL_FULL_SIZE_PRICE_INR,
+      label: `Trial buyer offer — 50ML for ₹${TRIAL_FULL_SIZE_PRICE_INR}`,
+      type: "fixed_final",
+      value: TRIAL_FULL_SIZE_PRICE_INR,
       active: true,
     };
 

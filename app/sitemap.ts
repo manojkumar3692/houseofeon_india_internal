@@ -9,7 +9,7 @@ const siteUrl = SITE_URL;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticPages: MetadataRoute.Sitemap = [
-    { url: `${siteUrl}/trial-pack`, lastModified: "2026-10-07", changeFrequency: "weekly", priority: 0.9 },
+    { url: `${siteUrl}/trial-pack`, lastModified: "2026-12-03", changeFrequency: "weekly", priority: 0.9 },
     { url: `${siteUrl}/corporate-gifting`, changeFrequency: "monthly", priority: 0.9 },
     {
       url: siteUrl,
@@ -79,10 +79,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
   const entries: MetadataRoute.Sitemap = [
     ...["/perfumes-under-1000", "/fragrances-india", "/about", "/contact", "/shipping", "/pages/return-refund-policy"].map((path) => ({ url: `${siteUrl}${path}` })),
     ...staticPages, ...productPages, ...guidePages, ...situationPages,
-    ...seasonalPages.map(page => ({ url: `${siteUrl}/${page.slug}`, lastModified: "2026-11-25", changeFrequency: "monthly" as const, priority: 0.85 }))];
+    ...seasonalPages.map(page => ({ url: `${siteUrl}/${page.slug}`, lastModified: "2026-12-03", changeFrequency: "monthly" as const, priority: 0.85 }))];
   return entries.map((entry) => ({
       ...entry,
       ...(entry.url === siteUrl || /\/(trial-pack|products\/|perfume-for\/|guides\/|pages\/diwali-perfume)/.test(entry.url)
-        ? { lastModified: "2026-10-07" } : {}),
-    })).map(entry => [siteUrl, `${siteUrl}/corporate-gifting`, `${siteUrl}/perfume-for/indian-wedding-men`, `${siteUrl}/guides/perfume-gift-for-girlfriend-boyfriend`].includes(entry.url) ? { ...entry, lastModified: "2026-11-25" } : entry);
+        ? { lastModified: "2026-12-03" } : {}),
+    })).map(entry => [siteUrl, `${siteUrl}/corporate-gifting`, `${siteUrl}/perfume-for/indian-wedding-men`, `${siteUrl}/guides/perfume-gift-for-girlfriend-boyfriend`].includes(entry.url) ? { ...entry, lastModified: "2026-12-03" } : entry);
 }
