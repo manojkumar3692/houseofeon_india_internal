@@ -1,11 +1,13 @@
 "use client";
 
 import Image from "next/image";
+import dynamic from "next/dynamic";
+const ScentExplorer = dynamic(() => import("./ScentExplorer"), { loading: () => <div className={styles.experienceLoading} role="status">Opening the scent experience…</div> });
 import { Product } from "@/lib/products";
 import styles from "./ProductImageGallery.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
 
-export default function ProductImageGallery({ product, preserveArtwork = false }: { product: Pick<Product, "name" | "shortName" | "image" | "gallery" | "size" | "concentration" | "tagline">; preserveArtwork?: boolean }) {
+export default function ProductImageGallery({ product, preserveArtwork = false }: { product: Pick<Product, "name" | "shortName" | "image" | "gallery" | "size" | "concentration" | "tagline" | "id" | "notes" | "description" | "scentProfile">; preserveArtwork?: boolean }) {
   const images = useMemo(() => {
     const galleryImages =
       product.gallery && product.gallery.length > 0
@@ -15,6 +17,7 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
     return galleryImages.filter(Boolean);
   }, [product.gallery, product.image]);
 
+  const [mode, setMode] = useState<"photos" | "scent">("photos");
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -24,7 +27,8 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
   const activeImage = visibleImages[activeIndex] || product.image;
 
   useEffect(() => {
-    if (zoomOpen) return;
+    if (zoomOpen || mode !== "photos") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (userInteractedRef.current) return;
     if (visibleImages.length <= 1) return;
   
@@ -33,7 +37,7 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
     }, 4000);
   
     return () => window.clearInterval(timer);
-  }, [visibleImages.length, zoomOpen]);
+  }, [visibleImages.length, zoomOpen, mode]);
 
   function handleImageError(image: string) {
     setFailedImages((current) =>
@@ -71,6 +75,12 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
   return (
     <>
       <div className={styles.gallery}>
+        <div className={styles.viewModes} role="group" aria-label="Product experience">
+          <button type="button" aria-pressed={mode === "photos"} onClick={() => setMode("photos")}>Product photos</button>
+          <button type="button" aria-pressed={mode === "scent"} onClick={() => { userInteractedRef.current = true; setMode("scent"); }}>Explore the scent <span aria-hidden="true">↗</span></button>
+        </div>
+        {mode === "scent" ? <ScentExplorer product={product} /> : <>
+
         <div className={styles.main}>
           <button
             type="button"
@@ -134,6 +144,7 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
             </div>
           </>
         ) : null}
+        </>}
       </div>
 
       {zoomOpen ? (

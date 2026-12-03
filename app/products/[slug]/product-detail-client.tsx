@@ -1,5 +1,11 @@
 "use client";
 
+import FragranceStory from "@/components/FragranceStory";
+import BundleBuilder from "@/components/BundleBuilder";
+import QuickCoupon from "@/components/QuickCoupon";
+import { scentAdvice } from "@/lib/scentAdvice";
+import ScentAdvice from "@/components/ScentAdvice";
+import shopping from "@/components/ShoppingTools.module.css";
 import DiwaliCampaign, { useDiwaliActive } from "@/components/DiwaliCampaign";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
@@ -42,7 +48,6 @@ const trustRowItems = [
   "The Compliment Getter",
 ];
 
-type ScentMoment = "opening" | "heart" | "dryDown";
 
 // The per-unit price actually charged for a given quantity of THIS product
 // alone, using its default displayed price (excludes manual EON20) or
@@ -95,7 +100,7 @@ function Stars({ rating = 5 }: { rating?: number }) {
 export default function ProductDetailClient({ product }: { product: Product }) {
   const diwaliActive = useDiwaliActive();
   const router = useRouter();
-  const { addItem, updateQuantity, lines } = useCart();
+  const { addItem, updateQuantity, lines, count, couponCode, couponDiscount, finalTotal } = useCart();
   const { getAvailability } = useInventory();
   const stock = getAvailability(product.id, "50ml");
 
@@ -105,10 +110,10 @@ export default function ProductDetailClient({ product }: { product: Product }) {
   // Card A (1 bottle) is pre-selected by default — Card B (the bundle) is
   // there for anyone who wants it, but isn't pushed on visitors up front.
   const [selectedQuantity, setSelectedQuantity] = useState<number>(1);
-  const [activeScentMoment, setActiveScentMoment] = useState<ScentMoment>("opening");
 
   const isBundleSelected = selectedQuantity >= BUNDLE_QUANTITY;
-  const selectedTotalPrice = getDisplayUnitPrice(selectedQuantity, product) * selectedQuantity;
+  const singleCouponApplied = selectedQuantity === 1 && count === 1 && lines[0]?.productId === product.id && couponCode === "EON20" && couponDiscount > 0;
+  const selectedTotalPrice = singleCouponApplied ? finalTotal : getDisplayUnitPrice(selectedQuantity, product) * selectedQuantity;
 
   useEffect(() => {
     return () => {
@@ -129,23 +134,8 @@ export default function ProductDetailClient({ product }: { product: Product }) {
       ? `${product.rating || 5}/5 from ${product.reviewCount} customers`
       : "Loved by early customers");
 
-  const valueLine =
-    product.valueLine ||
-    "A premium House of Eon perfume made for modern daily confidence.";
-
-  const hasHighlights = Boolean(product.highlights?.length);
-  const hasScentProfile = Boolean(product.scentProfile);
   const hasReviews = Boolean(product.reviews?.length);
   const featuredReview = product.reviews?.find((review) => review.verified) || product.reviews?.[0];
-  const scentMoments = product.scentProfile
-    ? [
-        { id: "opening" as const, label: "First spray", time: "0–30 min", text: product.scentProfile.opening },
-        { id: "heart" as const, label: "The heart", time: "30 min–3 hrs", text: product.scentProfile.heart },
-        { id: "dryDown" as const, label: "Dry down", time: "5+ hours", text: product.scentProfile.dryDown },
-      ]
-    : [];
-  const activeMoment = scentMoments.find((moment) => moment.id === activeScentMoment);
-
   useEffect(() => {
     trackProductViewed(product.name);
   }, [product.name]);
@@ -154,7 +144,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     trackAddToCart({
       id: product.id,
       name: product.name,
-      price: getDisplayUnitPrice(quantity, product),
+      price: singleCouponApplied && quantity === 1 ? finalTotal : getDisplayUnitPrice(quantity, product),
       quantity,
     });
   }
@@ -309,29 +299,13 @@ ${productUrl}`;
               <span>{ratingText}</span>
             </div> : null}
 
-            <p className={styles.valueLine}>{valueLine}</p>
-
-            <div className={styles.quickRead} aria-label={`${product.name} at a glance`}>
-              <span><b>Vibe</b><small>{product.notes.slice(0, 2).join(" + ")}</small></span>
-              <span><b>Best for</b><small>{product.slug === "desert-tonka-perfume" ? "Party Wear + Date" : product.occasion?.slice(0, 2).join(" + ") || "Everyday confidence"}</small></span>
-              <span><b>Feels like</b><small>{product.gender === "Women" ? "Modern elegance" : "Quiet confidence"}</small></span>
-            </div>
-
-            <p className="lead">{product.description}</p>
-
-            <div className="notes-wrap">
-              {product.notes.map((note) => (
-                <span className="pill" key={note}>
-                  {note}
-                </span>
-              ))}
-            </div>
+            <p className={styles.scentSummary}>{scentAdvice[product.id]?.profile || product.notes.join(" · ")}</p>
 
             <div className={styles.priceHero}>
               <span className={styles.priceHeroMain}>
                 {isBundleSelected
                   ? formatINR(BUNDLE_TOTAL_INR)
-                  : formatINR(getCatalogOffer(product.price, product.id).price)}
+                  : formatINR(singleCouponApplied ? finalTotal : getCatalogOffer(product.price, product.id).price)}
               </span>
               <span className={styles.priceHeroStrike}>
                 {formatINR(
@@ -340,7 +314,7 @@ ${productUrl}`;
                     : (product.mrp ?? product.price)
                 )}
               </span>
-              <span className={styles.priceHeroBadge}>{isBundleSelected ? "BUNDLE PRICE" : "SALE PRICE"}</span>
+              <span className={styles.priceHeroBadge}>{isBundleSelected ? "BUNDLE PRICE" : singleCouponApplied ? "EON20 APPLIED" : "SALE PRICE"}</span>
               <span className={styles.priceHeroShipBadge}>
                 <ShippingIcon />
                 Free Shipping
@@ -363,7 +337,7 @@ ${productUrl}`;
               >
                 <span className={styles.quantityCardLabel}>1 Bottle</span>
                 <div className={styles.quantityCardPrice}>
-                  <b>{formatINR(getCatalogOffer(product.price, product.id).price)}</b>
+                  <b>{formatINR(singleCouponApplied ? finalTotal : getCatalogOffer(product.price, product.id).price)}</b>
                   <span>{formatINR((product.mrp ?? product.price))}</span>
                 </div>
                 <span className={styles.shippingBadge}>
@@ -371,7 +345,7 @@ ${productUrl}`;
                   Free Shipping
                 </span>
                 <span className={styles.quantityCardSub}>
-                  {diwaliActive ? "₹699 with DIWALI" : "20% off with EON20"}
+                  {diwaliActive ? "₹699 with DIWALI" : singleCouponApplied ? "EON20 applied" : "20% off with EON20"}
                 </span>
               </button>
 
@@ -384,11 +358,11 @@ ${productUrl}`;
                 aria-pressed={isBundleSelected}
               >
                 <span className={styles.quantityBadge}>
-                  {getCatalogOffer(product.price, product.id).price * 2 > BUNDLE_TOTAL_INR
-                    ? `SAVE ${formatINR(getCatalogOffer(product.price, product.id).price * 2 - BUNDLE_TOTAL_INR)}`
+                  {getCouponOffer(product.price).price * 2 > BUNDLE_TOTAL_INR
+                    ? `SAVE ${formatINR(getCouponOffer(product.price).price * 2 - BUNDLE_TOTAL_INR)}`
                     : "2-BOTTLE PRICE"}
                 </span>
-                <span className={styles.quantityCardLabel}>2 Bottles</span>
+                <span className={styles.quantityCardLabel}>2 of this scent</span>
                 <div className={styles.quantityCardPrice}>
                   <b>{formatINR(BUNDLE_TOTAL_INR)}</b>
                 </div>
@@ -403,7 +377,8 @@ ${productUrl}`;
               </button>
             </div>
 
-            <UrgencyStrip productId={product.id} productName={product.name} />
+            {!isBundleSelected && !diwaliActive && <QuickCoupon productId={product.id} />}
+
 
             <div className={`${styles.productCtaBlock} detail-actions`}>
               <button className={styles.buyNowButton} onClick={handleBuyNow} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>
@@ -420,6 +395,11 @@ ${productUrl}`;
                 <button onClick={handleShareProduct}>Share</button>
               </div>
             </div>
+
+            <UrgencyStrip productId={product.id} productName={product.name} />
+            <ScentAdvice productId={product.id} />
+            <details className={shopping.pairDetails}><summary>Build a two-scent pair <span>{formatINR(BUNDLE_TOTAL_INR)}</span></summary><BundleBuilder initialProductId={product.id} /></details>
+            <details className={shopping.pairDetails}><summary>About {product.name}</summary><p className={styles.productDescription}>{product.description}</p></details>
 
             {featuredReview ? (
               <div className={styles.proofFlash}>
@@ -439,7 +419,7 @@ ${productUrl}`;
                   {TRIAL_PICK_COUNT} × {TRIAL_VIAL_SIZE_ML}ml ·{" "}
                   {formatINR(TRIAL_PACK_PRICE_INR)}
                   <br />
-                  Unlock 50ML for ₹749 after your trial.
+                  Unlock 50ML for ₹699 after your trial.
                 </p>
                 <Link
                   href="/trial-pack"
@@ -470,40 +450,6 @@ ${productUrl}`;
               </div>
             </div>
 
-            {activeMoment ? (
-              <section className={styles.scentExperience} aria-labelledby="scent-experience-title">
-                <div className={styles.scentExperienceHead}>
-                  <div>
-                    <span>Wear the fragrance</span>
-                    <h2 id="scent-experience-title">Watch the scent evolve.</h2>
-                  </div>
-                  <small>Tap through time</small>
-                </div>
-
-                <div className={styles.scentTimeline} role="tablist" aria-label="Fragrance stages">
-                  {scentMoments.map((moment, index) => (
-                    <button
-                      type="button"
-                      role="tab"
-                      aria-selected={activeScentMoment === moment.id}
-                      className={activeScentMoment === moment.id ? styles.scentTimelineActive : ""}
-                      onClick={() => setActiveScentMoment(moment.id)}
-                      key={moment.id}
-                    >
-                      <i>{String(index + 1).padStart(2, "0")}</i>
-                      <b>{moment.label}</b>
-                      <small>{moment.time}</small>
-                    </button>
-                  ))}
-                </div>
-
-                <div className={styles.scentMoment} data-moment={activeMoment.id} key={activeMoment.id} role="tabpanel">
-                  <span>{activeMoment.label}</span>
-                  <p>{activeMoment.text}</p>
-                  <div aria-hidden="true"><i /><i /><i /></div>
-                </div>
-              </section>
-            ) : null}
           </div>
         </div>
       </section>
@@ -535,81 +481,7 @@ ${productUrl}`;
         </section>
       ) : null}
 
-      {hasHighlights ? (
-        <section className={`section ${styles.highlightSection}`}>
-          <div className="container">
-            <div className="section-head center">
-              <div>
-                <div className="eyebrow">Why you’ll love it</div>
-                <h2 className="section-title">
-                  {product.tagline || "Made for modern confidence."}
-                </h2>
-              </div>
-            </div>
-
-            <div className={styles.highlightGrid}>
-              {product.highlights?.map((highlight, index) => (
-                <article key={highlight.title}>
-                  <span>{String(index + 1).padStart(2, "0")}</span>
-                  <h3>{highlight.title}</h3>
-                  <p>{highlight.text}</p>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      {hasScentProfile && product.scentProfile ? (
-        <section className={`section ${styles.scentSection}`}>
-          <div className="container">
-            <div className="section-head center">
-              <div>
-                <div className="eyebrow">Scent Profile</div>
-                <h2 className="section-title">
-                  What does {product.name} smell like?
-                </h2>
-              </div>
-            </div>
-
-            <div className={styles.scentGrid}>
-              <article>
-                <span>Opening</span>
-                <p>{product.scentProfile.opening}</p>
-              </article>
-
-              <article>
-                <span>Heart</span>
-                <p>{product.scentProfile.heart}</p>
-              </article>
-
-              <article>
-                <span>Dry Down</span>
-                <p>{product.scentProfile.dryDown}</p>
-              </article>
-
-              <article>
-                <span>Performance</span>
-                <p>{product.scentProfile.performance}</p>
-              </article>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
-      <section className="section product-story-section">
-        <div className="container product-story-grid">
-          <div>
-            <div className="eyebrow">Fragrance Mood</div>
-            <h2>Made for everyday confidence.</h2>
-          </div>
-
-          <p>
-            {product.longDescription ||
-              `${product.name} is crafted for people who want a fragrance that feels premium, clean and memorable. Wear it for office, college, evening plans, dates, celebrations or whenever you want your presence to feel sharper.`}
-          </p>
-        </div>
-      </section>
+      <FragranceStory product={product} price={selectedTotalPrice} unavailable={!stock.available || selectedQuantity > stock.maxQuantity} onBuy={handleBuyNow} />
 
       {hasReviews ? (
         <section className={`section ${styles.reviewSection}`}>
@@ -704,17 +576,17 @@ ${productUrl}`;
 
       <SocialProofSection />
 
-      <div className="mobile-sticky-buy product-mobile-buy">
-  <div>
-    <b>{formatINR(diwaliActive ? 699 * selectedQuantity : selectedTotalPrice)}</b>
-    <span>
-      {product.shortName} ·{" "}
-      {diwaliActive ? "with DIWALI" : isBundleSelected ? "2 bottles" : "Sale price"} · Free Shipping
-    </span>
-  </div>
-
-  <button onClick={handleBuyNow}>Buy now</button>
-</div>
+      <div className={styles.purchaseBarSpace} aria-hidden="true" />
+      <div className={styles.purchaseBar} role="region" aria-label="Quick purchase">
+        <div className={styles.purchaseBarInfo}>
+          <span>{product.shortName} · {selectedQuantity === 1 ? "50ml" : "2 × 50ml"}</span>
+          <b>{formatINR(diwaliActive ? 699 * selectedQuantity : selectedTotalPrice)} <small>{singleCouponApplied ? "EON20 applied" : "Shipping included"}</small></b>
+        </div>
+        <div className={styles.purchaseBarActions}>
+          <button className={styles.addCartButton} onClick={handleAddToCart} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>Add to cart</button>
+          <button className={styles.buyNowButton} onClick={handleBuyNow} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>{stock.available ? "Buy now" : "Out of stock"}</button>
+        </div>
+      </div>
 
       {toast ? (
         <div className={styles.toast} role="status">

@@ -23,7 +23,7 @@ test('approved six perfume prices; exact normal checkout and coupon rounding', (
 });
 test('bundle remains unchanged, coupons fail for bundle, unknown, duplicate and multiple codes', () => {
   const bundle = { ...cart, lines: [{ ...cart.lines[0], quantity: 2 }], promotionCodes: ['EON20'] };
-  assert.equal(evaluateCart(bundle).totalMinor, 159800);
+  assert.equal(evaluateCart(bundle).totalMinor, 139900);
   assert.deepEqual([...evaluateCart(bundle).rejectedCodes], ['EON20']);
   for (const codes of [['ONLYADMIN'], ['UNKNOWN'], ['EON20', 'ONLYADMIN'], ['TRIAL-123']]) {
     const e = evaluateCart({ ...cart, promotionCodes: codes });

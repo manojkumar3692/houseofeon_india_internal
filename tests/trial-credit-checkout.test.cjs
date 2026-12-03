@@ -7,7 +7,7 @@ function checkoutHarness(outcome = { ok: true, message: "Credit applied" }) {
   const slots = []; let cursor = 0, tree, release;
   const calls = [];
   const cart = {
-    lines: [{ productId: 'rank', quantity: 1 }], total: 1249, finalTotal: 1249,
+    lines: [{ productId: 'rank', quantity: 1 }], total: 999, finalTotal: 999,
     hasBundleLine: false, couponCode: '', couponPhone: '', couponDiscount: 0,
     clearCart() {},
     removeCoupon() { cart.couponCode = ''; cart.couponPhone = ''; cart.couponDiscount = 0; },
@@ -15,7 +15,7 @@ function checkoutHarness(outcome = { ok: true, message: "Credit applied" }) {
       calls.push({ value, phone });
       await new Promise((resolve) => { release = resolve; });
       if (outcome instanceof Error) throw outcome;
-      if (outcome.ok) { cart.couponCode = value; cart.couponPhone = phone; cart.couponDiscount = 249; cart.finalTotal = 1000; }
+      if (outcome.ok) { cart.couponCode = value; cart.couponPhone = phone; cart.couponDiscount = 300; cart.finalTotal = 699; }
       return outcome;
     },
   };
@@ -30,7 +30,7 @@ function checkoutHarness(outcome = { ok: true, message: "Credit applied" }) {
   const noops = new Proxy({}, { get: () => () => {} });
   const Page = loader({
     react, 'next/navigation': { useRouter: () => ({ push() {} }) }, 'next/script': () => null,
-    '@/components/CartContext': { useCart: () => cart }, '@/components/TrialPackRescue': () => null,
+    '@/components/CartContext': { useCart: () => cart }, '@/components/TrialPackRescue': () => null, '@/components/QuickCoupon': () => null,
     '@/components/InventoryContext': { useInventory: () => ({ loaded: true, getAvailability: () => ({ available: true, maxQuantity: 20 }), refresh: async () => [] }) },
     '@/lib/analytics': noops, '@/lib/clarity': noops, '@/lib/checkoutSession': noops,
     '@/lib/assistantSession': noops,
@@ -86,7 +86,7 @@ test('payment submission waits for pending credit validation', async () => {
 
 test('empty submission shows both field errors and leaves Apply enabled for feedback', async () => {
   const h = checkoutHarness();
-  assert.equal(h.find((n) => n.props?.children === 'Apply ₹249 credit').props.disabled, false);
+  assert.equal(h.find((n) => n.props?.children === 'Apply Trial Pack offer').props.disabled, false);
   await h.apply(); h.render();
   assert.equal(h.calls.length, 0);
   assert.match(h.find((n) => n.props?.id === 'credit-code-error').props.children, /Enter your Trial Pack order number/);
@@ -118,22 +118,22 @@ test('server rejection is a visible alert and keeps the entered details for retr
   h.release(); await pending; h.render();
   assert.equal(h.find((n) => n.props?.role === 'alert').props.children, message);
   assert.equal(h.find((n) => n.props?.id === 'credit-code').props.value, code);
-  assert.equal(h.find((n) => n.props?.children === 'Apply ₹249 credit').props.disabled, false);
+  assert.equal(h.find((n) => n.props?.children === 'Apply Trial Pack offer').props.disabled, false);
 });
 
 test('unexpected network errors release the loading state and show a retry message', async () => {
   const h = checkoutHarness(new Error('Offline')); h.code(code); h.creditPhone('9876543210');
   const pending = h.apply(); h.release(); await pending; h.render();
   assert.match(h.find((n) => n.props?.role === 'alert').props.children, /try again/);
-  assert.equal(h.find((n) => n.props?.children === 'Apply ₹249 credit').props.disabled, false);
+  assert.equal(h.find((n) => n.props?.children === 'Apply Trial Pack offer').props.disabled, false);
 });
 
 test('success confirms the amount and new total, editing the code removes stale success', async () => {
   const h = checkoutHarness(); h.code(code); h.creditPhone('9876543210');
   const pending = h.apply(); h.release(); await pending; h.render();
-  assert.ok(h.find((n) => n.props?.children === '₹249 Trial Pack credit applied'));
-  assert.ok(h.find((n) => n.type === 'span' && JSON.stringify(n.props.children).includes('1,000')));
-  assert.equal(h.find((n) => n.props?.children === '₹249 credit applied').props.disabled, true);
+  assert.ok(h.find((n) => n.props?.children === 'Trial Pack offer applied'));
+  assert.ok(h.find((n) => n.type === 'span' && JSON.stringify(n.props.children).includes('699')));
+  assert.equal(h.find((n) => n.type === 'button' && n.props?.children === 'Trial Pack offer applied').props.disabled, true);
   h.code('HOE-'); assert.equal(h.cart.couponDiscount, 0);
   assert.equal(h.find((n) => n.props?.className === 'checkout-credit-success'), undefined);
 });

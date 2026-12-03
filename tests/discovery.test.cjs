@@ -49,13 +49,13 @@ test('inventory uses 50ml status and keeps missing or failed data unknown', asyn
 test('new guide slugs and product recommendations resolve', () => {
   const { discoveryGuides } = load('lib/discoveryGuides.ts');
   const { products } = load('lib/products.ts');
-  const { guides } = load('lib/guides.ts', { '@/lib/discoveryGuides': { discoveryGuides } });
+  const { guides } = load('lib/guides.ts', { '@/lib/discoveryGuides': { discoveryGuides }, '@/lib/trialPack': require('./negotiation-loader.cjs').loader()('lib/trialPack.ts') });
   assert.equal(new Set(guides.map(g => g.slug)).size, guides.length);
   for (const guide of discoveryGuides) for (const id of guide.relatedProductIds) assert.ok(products.some(p => p.id === id), `${guide.slug}: ${id}`);
 });
 
 test('sale display stays independent of optional coupon eligibility', () => {
-  const coupons = load('lib/coupons.ts');
+  const coupons = require('./negotiation-loader.cjs').loader()('lib/coupons.ts');
   const { getCatalogOffer, getCouponOffer } = load('lib/catalogOffer.ts', { '@/lib/coupons': coupons });
   assert.equal(getCatalogOffer(999).price, 999);
   assert.equal(getCouponOffer(999).price, 799);

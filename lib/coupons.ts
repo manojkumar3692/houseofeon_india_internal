@@ -24,7 +24,7 @@ export type Coupon = {
 export const coupons: Coupon[] = [
   {
     code: "EON20",
-    label: "Launch Offer - 20% OFF",
+    label: "EON20 — 50ml for ₹799",
     type: "percentage",
     value: 20,
     active: true,
@@ -36,7 +36,7 @@ export const coupons: Coupon[] = [
     label: "Admin Test Checkout - ₹1",
     type: "fixed_final",
     value: 1,
-    active: true,
+    active: false,
     allowWithBundle: true,
   },
 ];

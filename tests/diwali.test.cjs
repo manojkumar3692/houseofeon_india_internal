@@ -33,7 +33,7 @@ test('client subtotal cannot manufacture a DIWALI discount',()=>{
  const items=[{productId:products[0].id,quantity:1}];assert.equal(calculateCouponDiscount({code:'DIWALI',subtotal:999999,items}).discount,300);
 });
 test('regular selling price and existing coupon remain unchanged',()=>{
- assert.equal(products[0].price,999);assert.equal(calculateCouponDiscount({code:'EON20',subtotal:999}).discount,200);assert.equal(calculateCouponDiscount({code:'EON20',subtotal:1598,hasBundleLine:true}).valid,false);
+ assert.equal(products[0].price,999);assert.equal(calculateCouponDiscount({code:'EON20',subtotal:999}).discount,200);assert.equal(calculateCouponDiscount({code:'EON20',subtotal:1399,hasBundleLine:true}).valid,false);
 });
 
 test('order API recalculates the charged amount and rejects expiry before payment creation',async()=>{

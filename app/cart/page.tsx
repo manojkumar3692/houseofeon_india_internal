@@ -1,5 +1,6 @@
 "use client";
 
+import QuickCoupon from "@/components/QuickCoupon";
 import { useDiwaliActive } from "@/components/DiwaliCampaign";
 import { useState } from "react";
 import Link from "next/link";
@@ -213,6 +214,7 @@ export default function CartPage() {
                   </div>
                 </div>
 
+                {!diwaliActive && <QuickCoupon />}
                 <div className="coupon-box">
                   {hasBundleLine && !diwaliActive ? (
                     <div className="coupon-hint">
