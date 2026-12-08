@@ -21,6 +21,6 @@ const PerfumeAssistant = dynamic(() => import("@/components/PerfumeAssistant"), 
 export default function ConciergeLoader() {
   const pathname = usePathname();
   // Keep retail chat controls clear of the corporate enquiry form.
-  if (pathname === "/corporate-gifting") return null;
+  if (pathname === "/corporate-gifting" || pathname === "/scent-ritual") return null;
   return <PerfumeAssistant />;
 }

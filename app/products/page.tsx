@@ -1,3 +1,4 @@
+import SprayNow from "@/components/SprayNow";
 import BundleBuilder from "@/components/BundleBuilder";
 import DiwaliCampaign from "@/components/DiwaliCampaign";
 import type { Metadata } from "next";
@@ -57,6 +58,8 @@ export default function ProductsPage() {
         </div>
       </section>
       </>} />
+
+      <SprayNow feature />
 
       <section className="quiz-cta-banner">
         <div className="quiz-cta-banner-inner">

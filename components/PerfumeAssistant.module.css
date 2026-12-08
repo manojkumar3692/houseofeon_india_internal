@@ -495,3 +495,8 @@
   outline: 2px solid #b9822f;
   outline-offset: 2px;
 }
+
+/* The floating scent finder is desktop-only. */
+@media (max-width: 850px) {
+  .launcher { display: none; }
+}

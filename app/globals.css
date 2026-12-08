@@ -8268,3 +8268,8 @@
     animation: none;
   }
 }
+
+/* Keep mobile browsing and purchase controls clear of floating support links. */
+@media (max-width: 850px) {
+  .whatsapp { display: none; }
+}
