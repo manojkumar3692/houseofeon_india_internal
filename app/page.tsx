@@ -1,3 +1,4 @@
+import SprayNow from "@/components/SprayNow";
 import DiwaliCampaign from "@/components/DiwaliCampaign";
 import RivaPreview from "@/components/RivaPreview";
 import { getCatalogOffer } from "@/lib/catalogOffer";
@@ -176,6 +177,8 @@ export default function HomePage() {
         </div>
       </section>
       </>} />
+
+      <SprayNow feature />
 
       <section className="home-marquee-section">
         <div className="container">

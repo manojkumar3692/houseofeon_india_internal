@@ -1,5 +1,6 @@
 "use client";
 
+import SprayNow from "./SprayNow";
 import { DiwaliPriceNote } from "./DiwaliCampaign";
 import Image from "next/image";
 import Link from "next/link";
@@ -78,6 +79,7 @@ export default function ProductCard({ product }: { product: Product }) {
           </span>
         </div>
 
+        <SprayNow productId={product.id} />
         <DiwaliPriceNote />
         <div className="product-actions product-card-actions">
           <Link className="btn secondary" href={`/products/${product.slug}`}>

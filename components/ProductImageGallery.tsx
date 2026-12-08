@@ -1,8 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import dynamic from "next/dynamic";
-const ScentExplorer = dynamic(() => import("./ScentExplorer"), { loading: () => <div className={styles.experienceLoading} role="status">Opening the scent experience…</div> });
+import SprayNow from "./SprayNow";
 import { Product } from "@/lib/products";
 import styles from "./ProductImageGallery.module.css";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -17,7 +16,6 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
     return galleryImages.filter(Boolean);
   }, [product.gallery, product.image]);
 
-  const [mode, setMode] = useState<"photos" | "scent">("photos");
   const [activeIndex, setActiveIndex] = useState(0);
   const [failedImages, setFailedImages] = useState<string[]>([]);
   const [zoomOpen, setZoomOpen] = useState(false);
@@ -27,17 +25,17 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
   const activeImage = visibleImages[activeIndex] || product.image;
 
   useEffect(() => {
-    if (zoomOpen || mode !== "photos") return;
+    if (zoomOpen) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     if (userInteractedRef.current) return;
     if (visibleImages.length <= 1) return;
   
     const timer = window.setInterval(() => {
-      setActiveIndex((current) => (current + 1) % visibleImages.length);
+      if (!userInteractedRef.current) setActiveIndex((current) => (current + 1) % visibleImages.length);
     }, 4000);
   
     return () => window.clearInterval(timer);
-  }, [visibleImages.length, zoomOpen, mode]);
+  }, [visibleImages.length, zoomOpen]);
 
   function handleImageError(image: string) {
     setFailedImages((current) =>
@@ -75,12 +73,6 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
   return (
     <>
       <div className={styles.gallery}>
-        <div className={styles.viewModes} role="group" aria-label="Product experience">
-          <button type="button" aria-pressed={mode === "photos"} onClick={() => setMode("photos")}>Product photos</button>
-          <button type="button" aria-pressed={mode === "scent"} onClick={() => { userInteractedRef.current = true; setMode("scent"); }}>Explore the scent <span aria-hidden="true">↗</span></button>
-        </div>
-        {mode === "scent" ? <ScentExplorer product={product} /> : <>
-
         <div className={styles.main}>
           <button
             type="button"
@@ -107,6 +99,8 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
             <div className={styles.zoomHint}>Tap to zoom</div>
           </button>
         </div>
+
+        <SprayNow productId={product.id} gallery onOpen={() => { userInteractedRef.current = true; }} />
 
         {visibleImages.length > 1 ? (
           <>
@@ -144,7 +138,6 @@ export default function ProductImageGallery({ product, preserveArtwork = false }
             </div>
           </>
         ) : null}
-        </>}
       </div>
 
       {zoomOpen ? (

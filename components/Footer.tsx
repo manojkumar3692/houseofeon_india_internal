@@ -18,7 +18,7 @@ export default function Footer() {
   // anyone who deliberately scrolls down looking for it.
   const isCheckout =
     pathname?.startsWith("/checkout") || pathname?.startsWith("/trial-pack") ||
-    pathname === "/corporate-gifting";
+    pathname === "/corporate-gifting" || pathname === "/scent-ritual";
 
   // Same reasoning as Header: /scent-fix is a standalone ad landing page
   // with its own dark design system and no site chrome.
