@@ -1,3 +1,4 @@
+import { NEW_YEAR_CODE, isNewYearActive } from "@/lib/newYear";
 import Razorpay from "razorpay";
 import { NextResponse } from "next/server";
 import { z } from "zod";
@@ -63,8 +64,9 @@ export async function POST(request: Request) {
     let couponDiscount = 0;
     let couponDiscountInPaise = 0;
 
-    if (payload.couponCode) {
-      const normalizedCode = normalizeCouponCode(payload.couponCode);
+    // Apply on the server too, including requests from older storefront tabs.
+    const normalizedCode = isNewYearActive() ? NEW_YEAR_CODE : normalizeCouponCode(payload.couponCode || "");
+    if (normalizedCode) {
 
       let couponResult = calculateCouponDiscount({
         items: payload.items,

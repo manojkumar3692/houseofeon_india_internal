@@ -1,5 +1,5 @@
 import SprayNow from "@/components/SprayNow";
-import DiwaliCampaign from "@/components/DiwaliCampaign";
+import NewYearCampaign from "@/components/NewYearCampaign";
 import RivaPreview from "@/components/RivaPreview";
 import { getCatalogOffer } from "@/lib/catalogOffer";
 import type { Metadata } from "next";
@@ -117,7 +117,7 @@ export default function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(faqSchema) }}
       />
 
-      <DiwaliCampaign fallback={<>
+      <NewYearCampaign fallback={<>
       <section className="home-hero">
         <div className="container home-hero-grid">
           <div className="home-hero-copy">
@@ -206,7 +206,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="section"><div className="container situation-next-links"><Link href="/new-year-perfume-gifts">New Year gifts · Any two 50ml for ₹1,399</Link><Link href="/secret-santa-perfume-gifts">Secret Santa gifts under ₹1,000</Link><Link href="/winter-perfumes-for-men">Winter fragrances for men</Link><Link href="/perfume-for/indian-wedding-men">Wedding fragrance guide</Link></div></section>
+      <section className="section"><div className="container situation-next-links"><Link href="/new-year-perfume-gifts">New Year gifts · Explore 50ml perfumes</Link><Link href="/secret-santa-perfume-gifts">Secret Santa gifts under ₹1,000</Link><Link href="/winter-perfumes-for-men">Winter fragrances for men</Link><Link href="/perfume-for/indian-wedding-men">Wedding fragrance guide</Link></div></section>
 
       <section className="quiz-cta-banner">
         <div className="quiz-cta-banner-inner">

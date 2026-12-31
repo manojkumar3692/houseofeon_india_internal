@@ -1,3 +1,4 @@
+import { NEW_YEAR_CODE, newYearDiscount } from "./newYear";
 import { diwaliDiscount } from "./diwali";
 // "fixed_final" means: regardless of subtotal, the discount is whatever
 // brings the order down to exactly `value` — used for the admin-only
@@ -126,6 +127,7 @@ export function calculateCouponDiscount({
   hasBundleLine?: boolean;
   items?: { productId: string; quantity: number }[];
 }) {
+  if (normalizeCouponCode(code) === NEW_YEAR_CODE) return newYearDiscount(items);
   if (normalizeCouponCode(code) === "DIWALI") return diwaliDiscount(items);
   const coupon = getCouponByCode(code);
 

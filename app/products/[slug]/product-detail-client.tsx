@@ -6,7 +6,8 @@ import QuickCoupon from "@/components/QuickCoupon";
 import { scentAdvice } from "@/lib/scentAdvice";
 import ScentAdvice from "@/components/ScentAdvice";
 import shopping from "@/components/ShoppingTools.module.css";
-import DiwaliCampaign, { useDiwaliActive } from "@/components/DiwaliCampaign";
+import { NEW_YEAR_PRICE } from "@/lib/newYear";
+import { NewYearNotice } from "@/components/NewYearCampaign";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -98,9 +99,9 @@ function Stars({ rating = 5 }: { rating?: number }) {
 }
 
 export default function ProductDetailClient({ product }: { product: Product }) {
-  const diwaliActive = useDiwaliActive();
+
   const router = useRouter();
-  const { addItem, updateQuantity, lines, count, couponCode, couponDiscount, finalTotal } = useCart();
+  const { newYearActive, addItem, updateQuantity, lines, count, couponCode, couponDiscount, finalTotal } = useCart();
   const { getAvailability } = useInventory();
   const stock = getAvailability(product.id, "50ml");
 
@@ -113,7 +114,9 @@ export default function ProductDetailClient({ product }: { product: Product }) {
 
   const isBundleSelected = selectedQuantity >= BUNDLE_QUANTITY;
   const singleCouponApplied = selectedQuantity === 1 && count === 1 && lines[0]?.productId === product.id && couponCode === "EON20" && couponDiscount > 0;
-  const selectedTotalPrice = singleCouponApplied ? finalTotal : getDisplayUnitPrice(selectedQuantity, product) * selectedQuantity;
+  const singlePrice = newYearActive ? NEW_YEAR_PRICE : singleCouponApplied ? finalTotal : getCatalogOffer(product.price, product.id).price;
+  const pairPrice = newYearActive ? NEW_YEAR_PRICE * 2 : BUNDLE_TOTAL_INR;
+  const selectedTotalPrice = isBundleSelected ? pairPrice : singlePrice;
 
   useEffect(() => {
     return () => {
@@ -144,7 +147,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     trackAddToCart({
       id: product.id,
       name: product.name,
-      price: singleCouponApplied && quantity === 1 ? finalTotal : getDisplayUnitPrice(quantity, product),
+      price: newYearActive ? NEW_YEAR_PRICE : singleCouponApplied && quantity === 1 ? finalTotal : getDisplayUnitPrice(quantity, product),
       quantity,
     });
   }
@@ -186,7 +189,7 @@ export default function ProductDetailClient({ product }: { product: Product }) {
     }
     trackProductAdd(selectedQuantity);
     trackAddToCartClarity(product.name);
-    router.push(diwaliActive ? "/cart" : "/checkout");
+    router.push("/checkout");
   }
 
   async function handleShareProduct() {
@@ -214,9 +217,9 @@ ${occasionText}
 
 ${product.description}
 
-Price: ${formatINR(product.price)}
+Price: ${formatINR(singlePrice)}
 
-${diwaliActive ? "Diwali sale extended by popular demand: ₹699 per 50ML bottle with DIWALI, shipping included. Ends Saturday 14 Nov, 11:59 PM IST." : "Use EON20 for 20% OFF."}
+${newYearActive ? "2027 auto-applied · Free shipping through 3 Jan 2027, 11:59 PM IST." : "Use EON20 for 20% OFF."}
 
 Buy here:
 ${productUrl}`;
@@ -265,9 +268,9 @@ ${productUrl}`;
 
   return (
     <>
-      <DiwaliCampaign compact productImage={product.image} />
+      {newYearActive && <NewYearNotice />}
       <section className="product-detail-hero product-detail-hero-modern">
-        <div className="container product-detail-grid">
+        <div className={`container product-detail-grid ${styles.detailGrid}`}>
           <div className="product-detail-visual product-detail-visual-image">
             <div className="detail-glow detail-glow-one" />
             <div className="detail-glow detail-glow-two" />
@@ -304,8 +307,8 @@ ${productUrl}`;
             <div className={styles.priceHero}>
               <span className={styles.priceHeroMain}>
                 {isBundleSelected
-                  ? formatINR(BUNDLE_TOTAL_INR)
-                  : formatINR(singleCouponApplied ? finalTotal : getCatalogOffer(product.price, product.id).price)}
+                  ? formatINR(pairPrice)
+                  : formatINR(singlePrice)}
               </span>
               <span className={styles.priceHeroStrike}>
                 {formatINR(
@@ -314,14 +317,14 @@ ${productUrl}`;
                     : (product.mrp ?? product.price)
                 )}
               </span>
-              <span className={styles.priceHeroBadge}>{isBundleSelected ? "BUNDLE PRICE" : singleCouponApplied ? "EON20 APPLIED" : "SALE PRICE"}</span>
+              <span className={styles.priceHeroBadge}>{newYearActive ? "2027 APPLIED" : isBundleSelected ? "BUNDLE PRICE" : singleCouponApplied ? "EON20 APPLIED" : "SALE PRICE"}</span>
               <span className={styles.priceHeroShipBadge}>
                 <ShippingIcon />
                 Free Shipping
               </span>
               <span className={styles.priceHeroSub}>
-                {diwaliActive ? "₹699 per 50ML bottle with DIWALI · Shipping included" : isBundleSelected
-                  ? `${formatINR(BUNDLE_UNIT_PRICE_INR)} each · works with any 2 perfumes`
+                {newYearActive ? "₹699 per 50ml · Free shipping through 3 Jan" : isBundleSelected
+                  ? `${formatINR(newYearActive ? NEW_YEAR_PRICE : BUNDLE_UNIT_PRICE_INR)} each · works with any 2 perfumes`
                   : `${formatINR(product.price)} before coupons · ${formatINR(getCouponOffer(product.price).price)} with EON20`}
               </span>
             </div>
@@ -337,7 +340,7 @@ ${productUrl}`;
               >
                 <span className={styles.quantityCardLabel}>1 Bottle</span>
                 <div className={styles.quantityCardPrice}>
-                  <b>{formatINR(singleCouponApplied ? finalTotal : getCatalogOffer(product.price, product.id).price)}</b>
+                  <b>{formatINR(singlePrice)}</b>
                   <span>{formatINR((product.mrp ?? product.price))}</span>
                 </div>
                 <span className={styles.shippingBadge}>
@@ -345,7 +348,7 @@ ${productUrl}`;
                   Free Shipping
                 </span>
                 <span className={styles.quantityCardSub}>
-                  {diwaliActive ? "₹699 with DIWALI" : singleCouponApplied ? "EON20 applied" : "20% off with EON20"}
+                  {newYearActive ? "2027 auto-applied" : singleCouponApplied ? "EON20 applied" : "20% off with EON20"}
                 </span>
               </button>
 
@@ -358,31 +361,31 @@ ${productUrl}`;
                 aria-pressed={isBundleSelected}
               >
                 <span className={styles.quantityBadge}>
-                  {getCouponOffer(product.price).price * 2 > BUNDLE_TOTAL_INR
+                  {newYearActive ? "2027 APPLIED" : getCouponOffer(product.price).price * 2 > BUNDLE_TOTAL_INR
                     ? `SAVE ${formatINR(getCouponOffer(product.price).price * 2 - BUNDLE_TOTAL_INR)}`
                     : "2-BOTTLE PRICE"}
                 </span>
                 <span className={styles.quantityCardLabel}>2 of this scent</span>
                 <div className={styles.quantityCardPrice}>
-                  <b>{formatINR(BUNDLE_TOTAL_INR)}</b>
+                  <b>{formatINR(pairPrice)}</b>
                 </div>
                 <span className={styles.shippingBadge}>
                   <ShippingIcon />
                   Free Shipping
                 </span>
                 <span className={styles.quantityCardSub}>
-                  {formatINR(BUNDLE_UNIT_PRICE_INR)} each — or mix with any
+                  {formatINR(newYearActive ? NEW_YEAR_PRICE : BUNDLE_UNIT_PRICE_INR)} each — or mix with any
                   other scent in your cart
                 </span>
               </button>
             </div>
 
-            {!isBundleSelected && !diwaliActive && <QuickCoupon productId={product.id} />}
+            {!isBundleSelected && !newYearActive && <QuickCoupon productId={product.id} />}
 
 
             <div className={`${styles.productCtaBlock} detail-actions`}>
               <button className={styles.buyNowButton} onClick={handleBuyNow} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>
-                {stock.available ? (diwaliActive ? `Get Diwali offer — ${formatINR(699 * selectedQuantity)}` : `Buy now — ${formatINR(selectedTotalPrice)}`) : "Temporarily unavailable"}
+                {stock.available ? `Buy now — ${formatINR(selectedTotalPrice)}` : "Temporarily unavailable"}
               </button>
 
               <button className={styles.addCartButton} onClick={handleAddToCart} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>
@@ -398,7 +401,7 @@ ${productUrl}`;
 
             <UrgencyStrip productId={product.id} productName={product.name} />
             <ScentAdvice productId={product.id} />
-            <details className={shopping.pairDetails}><summary>Build a two-scent pair <span>{formatINR(BUNDLE_TOTAL_INR)}</span></summary><BundleBuilder initialProductId={product.id} /></details>
+            <details className={shopping.pairDetails}><summary>Build a two-scent pair <span>{formatINR(pairPrice)}</span></summary><BundleBuilder initialProductId={product.id} /></details>
             <details className={shopping.pairDetails}><summary>About {product.name}</summary><p className={styles.productDescription}>{product.description}</p></details>
 
             {featuredReview ? (
@@ -580,7 +583,7 @@ ${productUrl}`;
       <div className={styles.purchaseBar} role="region" aria-label="Quick purchase">
         <div className={styles.purchaseBarInfo}>
           <span>{product.shortName} · {selectedQuantity === 1 ? "50ml" : "2 × 50ml"}</span>
-          <b>{formatINR(diwaliActive ? 699 * selectedQuantity : selectedTotalPrice)} <small>{singleCouponApplied ? "EON20 applied" : "Shipping included"}</small></b>
+          <b>{formatINR(selectedTotalPrice)} <small>{singleCouponApplied ? "EON20 applied" : "Shipping included"}</small></b>
         </div>
         <div className={styles.purchaseBarActions}>
           <button className={styles.addCartButton} onClick={handleAddToCart} disabled={!stock.available || selectedQuantity > stock.maxQuantity}>Add to cart</button>

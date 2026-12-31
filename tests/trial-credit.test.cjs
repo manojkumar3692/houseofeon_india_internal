@@ -4,11 +4,13 @@ const { loader } = require('./negotiation-loader.cjs');
 
 const code = 'HOE-20260923-ABCDE';
 const phone = '9876543210';
-function backend(changes = {}, globals = {}) {
+// Exercise trial redemption outside the automatic New Year campaign.
+class RegularDate extends Date { static now() { return Date.parse('2027-01-05T12:00:00+05:30'); } }
+function backend(changes = {}, globals = { Date: RegularDate }) {
   const trial = {
     order_number: code, customer_phone: phone, payment_status: 'paid',
     order_type: 'trial_pack', trial_credit_redeemed_at: null, amount_in_paise: 29900,
-    created_at: new Date().toISOString(), ...changes,
+    created_at: new Date(RegularDate.now()).toISOString(), ...changes,
   };
   const charged = [], saved = [];
   const db = { from() {
@@ -64,6 +66,7 @@ function cartHarness() {
     },
   };
   const Cart = loader({ react: React }, {}, {
+    Date: RegularDate, window: { addEventListener() {}, removeEventListener() {} },
     localStorage: { getItem: (k) => storage.get(k) || null, setItem: (k, v) => storage.set(k, v), removeItem: (k) => storage.delete(k) },
     fetch: async (_, options) => {
       const body = JSON.parse(options.body); requests.push(body);
@@ -131,7 +134,7 @@ test('server rejects missing/mismatched phone, unpaid, used, expired and non-tri
   for (const [changes, input] of [
     [{}, { phone: undefined }], [{}, { phone: '9876543211' }],
     [{ payment_status: 'pending' }, {}], [{ trial_credit_redeemed_at: new Date().toISOString() }, {}],
-    [{ created_at: new Date(Date.now() - 91 * 86400000).toISOString() }, {}],
+    [{ created_at: new Date(RegularDate.now() - 91 * 86400000).toISOString() }, {}],
     [{ order_type: 'standard' }, {}], [{}, { hasBundleLine: true }],
   ]) {
     const response = await backend(changes).validate(request({ code, phone, subtotal: 999, ...input }));
@@ -163,7 +166,7 @@ test('lookup failures explain the Trial Pack issue rather than saying invalid co
     [{}, { code: 'HOE-20260923-XXXXX' }, /couldn’t find/],
     [{ payment_status: 'pending' }, {}, /Payment.*isn’t confirmed/],
     [{ trial_credit_redeemed_at: new Date().toISOString() }, {}, /already been used/],
-    [{ created_at: new Date(Date.now() - 91 * 86400000).toISOString() }, {}, /expired.*90 days/],
+    [{ created_at: new Date(RegularDate.now() - 91 * 86400000).toISOString() }, {}, /expired.*90 days/],
   ];
   for (const [changes, input, message] of scenarios) {
     const response = await backend(changes).validate(request({ code, phone, subtotal: 999, ...input }));

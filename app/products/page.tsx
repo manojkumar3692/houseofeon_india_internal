@@ -1,6 +1,6 @@
 import SprayNow from "@/components/SprayNow";
 import BundleBuilder from "@/components/BundleBuilder";
-import DiwaliCampaign from "@/components/DiwaliCampaign";
+import NewYearCampaign from "@/components/NewYearCampaign";
 import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCard from "@/components/ProductCard";
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
 export default function ProductsPage() {
   return (
     <>
-      <DiwaliCampaign fallback={<>
+      <NewYearCampaign fallback={<>
       <section className="products-hero">
         <div className="container products-hero-inner">
           <div>

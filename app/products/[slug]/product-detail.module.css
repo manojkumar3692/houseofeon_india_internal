@@ -1,5 +1,5 @@
 @media (min-width: 861px) {
-  :global(.product-detail-hero-modern .product-detail-grid) {
+  :global(.product-detail-hero-modern) .detailGrid {
     align-items: start;
   }
 }
