@@ -1,5 +1,6 @@
 "use client";
 
+import { NewYearNotice } from "@/components/NewYearCampaign";
 import QuickCoupon from "@/components/QuickCoupon";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -1127,7 +1128,7 @@ export default function CheckoutPage() {
                 </div>
               ) : null}
 
-              {hasBundleLine ? (
+              {hasBundleLine && couponCode !== "2027" ? (
                 <div>
                   <span>Pricing</span>
                   <b>2-bottle bundle applied</b>
@@ -1145,6 +1146,7 @@ export default function CheckoutPage() {
               </div>
             </div>
 
+            {couponCode === "2027" ? <NewYearNotice /> : <>
             <p className="checkout-credit-help"><a href="/cart">Apply or change a coupon in your cart →</a> Coupon codes do not work in the Trial Pack order-number field below.</p>
 
             <QuickCoupon />
@@ -1221,6 +1223,7 @@ export default function CheckoutPage() {
                 </form>
               )}
             </section>
+            </>}
 
             {effectivePaymentType === "partial_cod" ? (
               <>

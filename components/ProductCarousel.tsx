@@ -1,6 +1,7 @@
 "use client";
 
-import { DiwaliPriceNote } from "./DiwaliCampaign";
+import { NewYearNotice } from "./NewYearCampaign";
+import { NEW_YEAR_PRICE } from "@/lib/newYear";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/lib/products";
@@ -10,7 +11,7 @@ import { trackAddToCart } from "@/lib/analytics";
 import { getCatalogOffer } from "@/lib/catalogOffer";
 
 export default function ProductCarousel({ products }: { products: Product[] }) {
-  const { addItem } = useCart();
+  const { addItem, newYearActive } = useCart();
 
   function handleAddToCart(product: Product) {
     addItem(product.id);
@@ -18,7 +19,7 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
     trackAddToCart({
       id: product.id,
       name: product.name,
-      price: getCatalogOffer(product.price, product.id).price,
+      price: newYearActive ? NEW_YEAR_PRICE : getCatalogOffer(product.price, product.id).price,
       quantity: 1,
     });
   }
@@ -66,9 +67,9 @@ export default function ProductCarousel({ products }: { products: Product[] }) {
 
               <div className="royal-product-bottom">
                 <div>
-                  <DiwaliPriceNote />
+                  {newYearActive && <NewYearNotice />}
                   <div className="price">
-                    {formatINR(getCatalogOffer(product.price, product.id).price)}
+                    {formatINR(newYearActive ? NEW_YEAR_PRICE : getCatalogOffer(product.price, product.id).price)}
                   </div>
                   <span className="royal-mrp">{formatINR((product.mrp ?? product.price))}</span>
                 </div>

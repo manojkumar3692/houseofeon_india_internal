@@ -7,6 +7,7 @@ import React, {
   useMemo,
   useState,
 } from "react";
+import { NEW_YEAR_CODE, NEW_YEAR_START, NEW_YEAR_END, isNewYearActive, newYearDiscount } from "@/lib/newYear";
 import { DIWALI_END, isDiwaliActive } from "@/lib/diwali";
 import { getProductById } from "@/lib/products";
 import { requiresExplicitCoupon } from "@/lib/catalogOffer";
@@ -34,6 +35,7 @@ type CartContextValue = {
   total: number;
   count: number;
   hasBundleLine: boolean;
+  newYearActive: boolean;
 
   couponCode: string;
   couponPhone: string;
@@ -106,7 +108,24 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
   const hasBundleLine = useMemo(() => cartHasBundleLine(lines), [lines]);
 
-  const activeDiscount = explicitRequired && !couponExplicit ? 0 : couponDiscount;
+  const [newYearActive, setNewYearActive] = useState(false);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function refresh() {
+      clearTimeout(timer);
+      const now = Date.now();
+      setNewYearActive(isNewYearActive(now));
+      const next = now < NEW_YEAR_START ? NEW_YEAR_START : NEW_YEAR_END;
+      if (now < next) timer = setTimeout(refresh, Math.min(next - now, 2147483647));
+    }
+    refresh();
+    window.addEventListener("focus", refresh);
+    return () => { clearTimeout(timer); window.removeEventListener("focus", refresh); };
+  }, []);
+
+  // Derive the campaign from current lines so it never persists as a manual coupon.
+  const promo = useMemo(() => newYearActive ? newYearDiscount(lines) : null, [newYearActive, lines]);
+  const activeDiscount = promo?.valid ? promo.discount : explicitRequired && !couponExplicit ? 0 : couponDiscount;
   const finalTotal = Math.max(0, total - activeDiscount);
 
   useEffect(() => {
@@ -256,7 +275,8 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count,
       hasBundleLine,
 
-      couponCode: explicitRequired && !couponExplicit ? "" : couponCode,
+      newYearActive,
+      couponCode: promo?.valid ? NEW_YEAR_CODE : explicitRequired && !couponExplicit ? "" : couponCode,
       couponPhone,
       couponDiscount: activeDiscount,
       finalTotal,
@@ -319,6 +339,9 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
 
       async applyCoupon(code, phone) {
         const cleanCode = normalizeCouponInput(code);
+        if (promo?.valid) {
+          return { ok: cleanCode === NEW_YEAR_CODE, message: "2027 is already applied. Other discounts cannot be combined." };
+        }
 
         if (!cleanCode) {
           setCouponCode("");
@@ -413,7 +436,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     couponPhone,
     couponDiscount,
     finalTotal,
-    couponExplicit, explicitRequired, activeDiscount,
+    couponExplicit, explicitRequired, activeDiscount, newYearActive, promo,
   ]);
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

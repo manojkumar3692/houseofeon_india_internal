@@ -1,7 +1,8 @@
 "use client";
 
 import SprayNow from "./SprayNow";
-import { DiwaliPriceNote } from "./DiwaliCampaign";
+import { NewYearNotice } from "./NewYearCampaign";
+import { NEW_YEAR_PRICE } from "@/lib/newYear";
 import Image from "next/image";
 import Link from "next/link";
 import { Product } from "@/lib/products";
@@ -13,7 +14,7 @@ import { getCatalogOffer } from "@/lib/catalogOffer";
 import { useInventory } from "./InventoryContext";
 
 export default function ProductCard({ product }: { product: Product }) {
-  const { addItem } = useCart();
+  const { addItem, newYearActive } = useCart();
   const { getAvailability } = useInventory();
   const stock = getAvailability(product.id, "50ml");
 
@@ -24,7 +25,7 @@ export default function ProductCard({ product }: { product: Product }) {
     trackAddToCart({
       id: product.id,
       name: product.name,
-      price: getCatalogOffer(product.price, product.id).price,
+      price: newYearActive ? NEW_YEAR_PRICE : getCatalogOffer(product.price, product.id).price,
       quantity: 1,
     });
     trackAddToCartClarity(product.name);
@@ -67,7 +68,7 @@ export default function ProductCard({ product }: { product: Product }) {
         <p className="muted product-card-description">{product.description}</p>
 
         <div className="price">
-          {formatINR(getCatalogOffer(product.price, product.id).price)}{" "}
+          {formatINR(newYearActive ? NEW_YEAR_PRICE : getCatalogOffer(product.price, product.id).price)}{" "}
           <span
             className="muted"
             style={{
@@ -80,7 +81,7 @@ export default function ProductCard({ product }: { product: Product }) {
         </div>
 
         <SprayNow productId={product.id} />
-        <DiwaliPriceNote />
+        {newYearActive && <NewYearNotice />}
         <div className="product-actions product-card-actions">
           <Link className="btn secondary" href={`/products/${product.slug}`}>
             View

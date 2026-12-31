@@ -29,6 +29,7 @@ function checkoutHarness(outcome = { ok: true, message: "Credit applied" }) {
   };
   const noops = new Proxy({}, { get: () => () => {} });
   const Page = loader({
+    '@/components/NewYearCampaign': { NewYearNotice: () => null },
     react, 'next/navigation': { useRouter: () => ({ push() {} }) }, 'next/script': () => null,
     '@/components/CartContext': { useCart: () => cart }, '@/components/TrialPackRescue': () => null, '@/components/QuickCoupon': () => null,
     '@/components/InventoryContext': { useInventory: () => ({ loaded: true, getAvailability: () => ({ available: true, maxQuantity: 20 }), refresh: async () => [] }) },

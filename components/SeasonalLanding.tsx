@@ -8,7 +8,7 @@ import { formatINR } from "@/lib/money";
 import { seasonalPages, type SeasonalPage } from "@/lib/seasonalPages";
 import { SITE_URL, jsonLd } from "@/lib/seo";
 
-export function seasonalMetadata(page: SeasonalPage): Metadata {
+export function seasonalMetadata(page: { title: string; slug: string; description: string }): Metadata {
   const title = `${page.title} | House of Eon`;
   const url = `${SITE_URL}/${page.slug}`;
   return { title, description: page.description, twitter: { card: "summary_large_image", title, description: page.description }, alternates: { canonical: url }, openGraph: { title, description: page.description, url, type: "website", siteName: "House of Eon" } };

@@ -1,7 +1,8 @@
 "use client";
 
+import { NewYearNotice } from "@/components/NewYearCampaign";
 import QuickCoupon from "@/components/QuickCoupon";
-import { useDiwaliActive } from "@/components/DiwaliCampaign";
+import { NEW_YEAR_PRICE } from "@/lib/newYear";
 import { useState } from "react";
 import Link from "next/link";
 import { useCart } from "@/components/CartContext";
@@ -25,7 +26,7 @@ export default function CartPage() {
     removeCoupon,
   } = useCart();
 
-  const diwaliActive = useDiwaliActive();
+
   const [couponInput, setCouponInput] = useState("");
   const [couponMessage, setCouponMessage] = useState("");
 
@@ -151,8 +152,8 @@ export default function CartPage() {
 
                         <div className="cart-item-control">
                           <div className="cart-item-price">
-                            {formatINR(getUnitPrice(product.price, totalItems))}
-                            {hasBundleLine ? (
+                            {formatINR(couponCode === "2027" ? NEW_YEAR_PRICE : getUnitPrice(product.price, totalItems))}
+                            {hasBundleLine && couponCode !== "2027" ? (
                               <span
                                 className="muted"
                                 style={{ display: "block", fontSize: 12 }}
@@ -214,9 +215,10 @@ export default function CartPage() {
                   </div>
                 </div>
 
-                {!diwaliActive && <QuickCoupon />}
+                {couponCode === "2027" ? <NewYearNotice /> : <>
+                <QuickCoupon />
                 <div className="coupon-box">
-                  {hasBundleLine && !diwaliActive ? (
+                  {hasBundleLine ? (
                     <div className="coupon-hint">
                       🎁 2-bottle bundle pricing is already applied — it's a
                       bigger saving than a coupon code, so codes are disabled
@@ -225,12 +227,12 @@ export default function CartPage() {
                   ) : (
                     <>
                       <label>
-                        <span>{diwaliActive ? "Diwali extended · ₹699 per bottle" : "Coupon code"}</span>
+                        <span>Coupon code</span>
 
                         <div className="coupon-row">
                           <input
                             className="input"
-                            placeholder={diwaliActive ? "Enter DIWALI" : "Try EON20"}
+                            placeholder="Try EON20"
                             value={couponInput}
                             onChange={(event) =>
                               setCouponInput(event.target.value.toUpperCase())
@@ -262,7 +264,7 @@ export default function CartPage() {
                         </div>
                       ) : (
                         <div className="coupon-hint">
-                          {diwaliActive ? <>Use <b>DIWALI</b> for ₹699 per 50ML bottle, shipping included. Extended by popular demand until 14 Nov, 11:59 PM IST. Replaces other offers; excludes Trial Pack credit.</> : <>Use <b>EON20</b> for 20% OFF launch offer.</>}
+                          Use <b>EON20</b> for 20% OFF launch offer.
                         </div>
                       )}
 
@@ -271,6 +273,7 @@ export default function CartPage() {
                   )}
                 </div>
 
+                </>}
                 <div className="summary-lines">
                   <div>
                     <span>Items</span>
